@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Frais réels ou 10 %</title>
+<meta name="description" content="Voiture, moto ou scooter pour aller au travail : voyez en une minute si déclarer vos frais réels baisse votre impôt plus que la déduction de 10 %. Gratuit, sans compte.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<link id="mentions" rel="help" href="mentions.html">
+<link rel="canonical" href="https://octavator.github.io/frais-reels/">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta property="og:title" content="Frais réels ou 10 %">
+<meta property="og:description" content="Voiture, moto ou scooter pour aller au travail : voyez en une minute si déclarer vos frais réels baisse votre impôt plus que la déduction de 10 %. Gratuit, sans compte.">
+<meta property="og:url" content="https://octavator.github.io/frais-reels/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preload" href="overpass.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Overpass;src:url(overpass.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1d21);--ink:light-dark(#1e2125,#f4f3ee);--mute:light-dark(#575c63,#b6b9be);--line:light-dark(#d5d7d9,#43474e);--soft:light-dark(#f3f3f0,#292c31);--road:light-dark(#33373d,#4a4f57);--sel:#ffd42a;--on:#1e2125;--red:light-dark(#c01f2e,#ff8d8f);--sky:light-dark(#cfe9f5,#25394a);--hill:light-dark(#a9cf8a,#34523a);--hill2:light-dark(#8abb6d,#2a4531)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.45 Overpass,"Segoe UI",system-ui,sans-serif;overflow:hidden;-webkit-text-size-adjust:100%}
+#app{height:100%;display:flex;flex-direction:column}
+header{flex:none;display:grid;grid-template-columns:56px 1fr 56px;align-items:center;min-height:60px;padding:4px 8px}
+main{flex:1;overflow-y:auto;overscroll-behavior:contain}
+.col{width:100%;max-width:560px;margin:0 auto;padding:8px 20px 28px}
+footer{flex:none;position:relative}.more footer::before{content:"";position:absolute;inset:auto 0 100%;height:28px;background:linear-gradient(transparent,light-dark(#0003,#000a));pointer-events:none}footer .col{padding-block:12px 16px}
+h1{font-size:clamp(28px,7.6vw,36px);line-height:1.12;font-weight:800;margin:10px 0 8px;letter-spacing:-.01em;text-wrap:balance;outline:0;overflow-wrap:break-word;-webkit-hyphens:manual;hyphens:manual}
+h2{font-size:21px;line-height:1.2;font-weight:800;margin:34px 0 8px}p{margin:0 0 12px}.sub{color:var(--mute);margin-bottom:22px;text-wrap:pretty}.keep,.paper ul{margin:0 0 14px;padding-inline-start:20px}.keep li,.paper li{margin-bottom:6px}.small{font-size:16px;color:var(--mute)}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation}
+#shield{position:fixed;width:96px;height:96px;border-radius:50%;z-index:9;touch-action:none}
+h1:focus-visible{outline:0}.nb{white-space:nowrap}
+:not(h1):focus-visible{outline:3px solid light-dark(#1769c2,#8cc4ff);outline-offset:3px;border-radius:8px}
+.go{display:block;width:100%;min-height:58px;border:0;border-radius:14px;background:var(--ink);color:var(--bg);font-weight:800;font-size:19px;padding:12px 18px}
+.go.tall{min-height:90px;padding:6px 14px;line-height:1.2}.go.tall small{display:block;font-size:16px;font-weight:400}
+.go:active,.opt:active,.row:active{transform:scale(.985)}
+.link{background:none;border:0;min-height:48px;padding:8px 0;text-decoration:underline;text-underline-offset:4px;text-align:start}
+.icon{width:48px;height:48px;border:0;background:none;border-radius:12px;display:grid;place-items:center}.icon svg{width:26px;height:26px}
+svg.ln{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.err{color:var(--red);font-weight:600;margin:14px 0 0}
+/* the road in the header */
+.way{height:26px;position:relative;max-width:300px;width:100%;justify-self:center}
+.way::before{content:"";position:absolute;inset:auto 0 3px;height:6px;border-radius:3px;background:var(--line)}
+.way i{position:absolute;left:0;bottom:3px;height:6px;border-radius:3px;background:light-dark(#33373d,#b6b9be);width:var(--p);transition:width .45s}
+.way svg{position:absolute;bottom:6px;left:calc(var(--p)*.86);width:38px;height:20px;transition:left .45s}
+/* choices */
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:16px;width:100%;min-height:64px;padding:10px 16px;border:2px solid var(--line);border-radius:14px;background:var(--bg);text-align:start;font-weight:600;font-size:19px;line-height:1.25}
+.opt small{display:block;font-size:16px;font-weight:400;color:var(--mute)}
+.opt[aria-pressed=true]{background:var(--sel);border-color:var(--sel);color:var(--on)}.opt[aria-pressed=true] small{color:var(--on)}
+.opt .pic{flex:none;width:68px;height:38px}
+.tick{flex:none;width:28px;height:28px;border:2px solid var(--mute);border-radius:8px;display:grid;place-items:center}.tick svg{width:20px;height:20px;opacity:0}
+[aria-pressed=true] .tick{border-color:var(--on);background:var(--on);color:var(--sel)}[aria-pressed=true] .tick svg{opacity:1}
+.cvs{--n:5;display:flex;flex-wrap:wrap;gap:8px}.cvs .opt{flex:1 1 calc((100% - (var(--n) - 1)*8px)/var(--n));width:auto;min-width:min-content;justify-content:center;padding:6px 2px;text-align:center;font-size:22px;font-weight:800}
+.cvs .who{font-size:19px;min-height:72px}
+.pickfile{display:grid;place-items:center;cursor:pointer;margin-bottom:18px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.vh:focus-visible+label{outline:3px solid light-dark(#1769c2,#8cc4ff);outline-offset:3px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.week button{min-height:60px;border:2px solid var(--line);border-radius:12px;background:var(--bg);font-weight:800;font-size:19px;padding:0}
+.week button[aria-pressed=true]{background:var(--sel);border-color:var(--sel);color:var(--on)}
+.seg{display:flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:14px;background:var(--soft)}
+.seg button{flex:1 1 calc((100% - 8px)/3);min-width:min-content;border:0;background:none;border-radius:11px;min-height:48px;font-weight:600;padding:4px 8px;line-height:1.15}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+/* the milestone that holds a number */
+.dial{display:grid;grid-template-columns:64px minmax(0,212px) 64px;justify-content:space-between;align-items:end;gap:10px;margin:6px 0 0}
+.pm{width:64px;height:64px;border-radius:50%;border:2px solid var(--line);background:var(--bg);display:grid;place-items:center;margin-bottom:14px}.pm svg{width:28px;height:28px}
+.stone{border-radius:106px 106px 8px 8px;overflow:hidden;background:light-dark(#f3f3f0,#e9e8e2);color:var(--on);text-align:center;box-shadow:inset -10px 0 0 light-dark(#e2e2dd,#d3d2cb)}
+.stone::before{content:"";display:block;height:46px;background:#c8202f}
+.stone label,.stone span{display:block;font-size:17px;font-weight:600;padding:0 14px 12px}
+.stone input{display:block;width:calc(100% - 40px);margin:12px 20px 6px;border:2px solid #83878d;border-radius:12px;background:#fff;color:var(--on);text-align:center;font-weight:800;font-size:58px;line-height:1.1;padding:8px 2px 0;min-height:76px}
+.stone input:focus-visible{outline-offset:1px;outline-color:#1769c2}.stone label svg{width:18px;height:18px;vertical-align:-3px;margin-inline-end:6px}
+.hint{text-align:center;font-size:16px;color:var(--mute);margin:8px 0 0}
+.slide{position:relative;margin:22px 0 4px}
+.slide input{-webkit-appearance:none;appearance:none;display:block;width:100%;height:64px;margin:0;background:none;cursor:grab;touch-action:pan-y}
+.slide input::-webkit-slider-runnable-track{height:30px;border-radius:8px;background:repeating-linear-gradient(90deg,#fff 0 14px,transparent 14px 28px) 7px 50%/100% 3px no-repeat,var(--road)}
+.slide input::-moz-range-track{height:30px;border-radius:8px;background:repeating-linear-gradient(90deg,#fff 0 14px,transparent 14px 28px) 7px 50%/100% 3px no-repeat,var(--road)}
+.slide input::-webkit-slider-thumb{-webkit-appearance:none;width:76px;height:52px;margin-top:-28px;border:0;background:var(--car) center/contain no-repeat}
+.slide input::-moz-range-thumb{width:76px;height:52px;border:0;border-radius:0;background:var(--car) center/contain no-repeat;transform:translateY(-14px)}
+.ends{display:flex;justify-content:space-between;font-size:16px;color:var(--mute)}
+.doc{display:block;width:100%;max-width:420px;margin:0 auto 20px}
+.money{display:flex;align-items:center;border:2px solid var(--mute);border-radius:14px;padding:0 18px;background:var(--bg)}
+.f .money input:not([type=checkbox]),.money input{flex:1;min-height:0;border:0;background:none;outline:0;font-weight:800;font-size:32px;line-height:1.2;min-height:62px;padding:4px 0 0}.money span{font-weight:800;font-size:26px;color:var(--mute)}
+.money:focus-within{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.f{display:grid;gap:6px;margin-bottom:18px}.f>label,.lab{font-weight:600}
+.f input:not([type=checkbox]),.f select,textarea{width:100%;min-height:54px;border:2px solid var(--mute);border-radius:12px;background:var(--bg);padding:8px 14px}
+.f .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:8px}
+.card{border-radius:16px;background:var(--soft);padding:16px 18px;margin:0 0 14px}.card p:last-child{margin:0}
+.kids{display:flex;align-items:center;gap:8px;margin:20px 0}.kids label{flex:1;font-weight:600}.kids .pm{margin:0;width:56px;height:56px}.kids input{width:max(60px,2.6em);min-height:56px;border:2px solid var(--mute);border-radius:12px;background:var(--bg);text-align:center;font-weight:800;font-size:26px;padding:4px 0 0}
+.chk{display:flex;gap:14px;align-items:center;min-height:56px;font-weight:600}.chk input{width:28px;height:28px;flex:none;accent-color:var(--ink)}
+/* answer */
+.verdict{background:var(--sel);color:var(--on)}.verdict .col{padding-block:22px 24px}.verdict h1{font-size:clamp(34px,10vw,46px)}.verdict p{font-size:18px}
+.diff small{display:block;font-size:21px;letter-spacing:0;line-height:1.3}.diff.long{font-size:clamp(34px,10.5vw,52px)!important}.tag{display:inline-block;background:var(--on);color:#fff;border-radius:8px;padding:4px 10px 3px;font-size:16px!important;margin:4px 0 12px}.cap{font-size:16px!important;margin:14px 0 -4px;font-weight:600}
+.changed{background:light-dark(#1e2125,#0f1012);color:#fff}.changed .col{padding-block:16px}.changed ul{list-style:none;margin:6px 0 10px;padding:0;font-size:16px}.changed li{padding:6px 0}.changed s{display:block;opacity:.75;text-decoration-thickness:1px}.changed span{display:block;font-weight:600}.changed p{margin:0}.changed.here{border-radius:14px;padding:14px 16px;margin:4px 0 12px}
+.warn{border:2px solid var(--red);border-radius:12px;padding:10px 14px;font-size:16px}
+.say{white-space:pre-wrap;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:16px;margin:0 0 10px;user-select:all;-webkit-user-select:all}
+.diff{font-size:clamp(46px,14.5vw,64px)!important;font-weight:800;line-height:1;margin:20px 0 6px;letter-spacing:-.02em}
+.lane{margin-top:16px}.lane p{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 12px;margin:0 0 4px;font-weight:600;line-height:1.2}.lane b{font-size:25px;font-weight:800;white-space:nowrap;margin-inline-start:auto}
+.lane .r{position:relative;height:26px;border-radius:6px;width:max(calc(100%*var(--w)),34px);background:repeating-linear-gradient(90deg,#fff 0 14px,transparent 14px 28px) 8px 50%/100% 3px no-repeat,#33373d;animation:grow .8s cubic-bezier(.2,.7,.2,1) both}
+.lane .r::after{content:"";position:absolute;right:0;bottom:0;width:24px;height:34px;border-radius:12px 12px 3px 3px;background:linear-gradient(#6a6f76 0 12px,#fff 12px)}.lane.w .r::after{background:linear-gradient(#c8202f 0 12px,#fff 12px)}
+@keyframes grow{from{width:0}}
+.go.dark{background:var(--on);color:#fff;margin-top:22px}.go.dark:focus-visible{outline-color:#1769c2}
+.rows{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}.rows li{border-bottom:1px solid var(--line)}
+.row{display:flex;align-items:center;gap:14px;width:100%;min-height:60px;padding:12px 0;border:0;background:none;text-align:start;line-height:1.3}.row span{flex:1}.row svg{flex:none;width:22px;height:22px;color:var(--mute)}.row small{display:block;font-size:16px;color:var(--mute)}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}.steps>li{counter-increment:s;position:relative;padding:0 0 26px 54px}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:-3px;width:36px;height:36px;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:800;display:grid;place-items:center;padding-top:3px}
+.steps>li:not(:last-child)::after{content:"";position:absolute;left:17px;top:40px;bottom:8px;width:2px;background:var(--line)}
+.steps h2{margin:0 0 6px}
+.box{display:flex;flex-wrap:wrap;align-items:center;gap:12px;border:2px solid var(--ink);border-radius:14px;padding:8px 8px 8px 16px;margin:10px 0}.box div{flex:1 1 auto;line-height:1.15}.box b{display:block;font-size:30px;font-weight:800}.box small{font-size:16px}
+.copy{flex:none;min-height:52px;min-width:92px;border:0;border-radius:10px;background:var(--sel);color:var(--on);font-weight:800;padding:6px 12px}
+.sec{min-height:54px;border:2px solid var(--ink);border-radius:14px;background:none;font-weight:600;padding:10px 18px;width:100%;margin-bottom:10px}
+.sum{list-style:none;margin:0;padding:0}.sum li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 14px;padding:11px 0;border-bottom:1px solid var(--line)}.sum small{display:block;font-size:16px;color:var(--mute)}.sum li>span{flex:1 1 50%;min-width:min-content}.sum b{white-space:nowrap;flex:none;margin-inline-start:auto}.sum .t{font-weight:800;border-bottom:3px solid var(--ink)}
+.mon{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;text-align:center;margin:16px 0 8px}.mon select{justify-self:center;font-weight:800;font-size:20px;min-height:48px;border:2px solid var(--line);border-radius:12px;background:var(--bg);padding:4px 10px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.cal i{overflow:hidden;font-style:normal;text-align:center;font-size:15px;color:var(--mute);padding:4px 0}
+.cal button{min-height:48px;border:0;border-radius:10px;background:none;color:var(--mute);padding:4px 0 0}
+.cal .trip{background:var(--sel);color:var(--on);font-weight:800}.cal .gone{background:var(--line);color:var(--ink);text-decoration:line-through}.cal .holiday{color:var(--red);font-weight:600}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:16px;margin:12px 0}.key span::before{content:"";display:inline-block;width:16px;height:16px;border-radius:5px;margin-inline-end:7px;vertical-align:-2px;background:var(--c)}
+.paper{border:1px solid var(--line);border-radius:12px;padding:16px;font-size:15px;overflow-x:auto;margin-top:14px}.paper h1{font-size:22px}.paper h2{font-size:17px;margin:20px 0 6px}.paper table{width:100%;border-collapse:collapse}.paper td,.paper th{border-bottom:1px solid var(--line);padding:6px 8px 6px 0;text-align:start;vertical-align:top}.paper td:last-child,.paper th:last-child{text-align:end;padding-right:0;white-space:nowrap}
+.item{border-bottom:1px solid var(--line);margin-bottom:18px}
+.legal{font-size:16px;color:var(--mute);margin-top:30px}.legal a{color:inherit}
+.scene{display:block;width:100%;overflow:visible}
+.start{min-height:100%;display:flex;flex-direction:column}.sky{flex:1 1 0;min-height:180px;overflow:hidden;position:relative}.sky svg.scene{position:absolute;inset:0;height:100%}.start .col{flex:none;padding-top:14px}.start h1{font-size:clamp(33px,9.4vw,44px)}
+.in{animation:in .28s cubic-bezier(.2,.7,.2,1)}@keyframes in{from{opacity:0;transform:translateX(var(--dx,22px))}}
+.drive{animation:drive 1.5s cubic-bezier(.3,.6,.3,1) both}@keyframes drive{from{transform:translateX(-120px)}}
+@media(min-width:640px){.col{padding-inline:20px}}
+@media(max-width:350px){.week{gap:4px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="back" viewBox="0 0 24 24"><path d="M14.5 5 8 12l6.5 7"/></symbol><symbol id="chev" viewBox="0 0 24 24"><path d="m9.5 5 6.5 7-6.5 7"/></symbol><symbol id="pen" viewBox="0 0 24 24"><path d="M4 20l1-4.500L16.500 4l3.500 3.500L8.500 19z"/></symbol><symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="ok" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+<symbol id="car" viewBox="0 0 76 40"><path fill="#1769c2" d="M5 31c-2 0-3-1-3-3v-6c0-3 2-5 5-5.500l11-1.500 9-9c1.500-1.500 3-2 5-2h15c2 0 4 1 5.500 2.500L62 16l8 2c3 1 4 3 4 5v5c0 2-1 3-3 3z"/><path fill="#d5ecf8" d="M23.500 14.500 30 8c.8-.7 1.500-1 2.500-1H37v7.500zM40 7h6.500c1.500 0 2.700.5 3.700 1.500l5.800 6H40z"/><path fill="#ffd42a" d="M69 20h5v4h-3c-1.500 0-2-1-2-2z"/><g fill="#1e2125"><circle cx="19" cy="31" r="7.500"/><circle cx="57" cy="31" r="7.500"/></g><g fill="#e9e8e2"><circle cx="19" cy="31" r="3"/><circle cx="57" cy="31" r="3"/></g></symbol>
+<symbol id="ecar" viewBox="0 0 76 40"><use href="#car" style="filter:hue-rotate(-62deg)"/><path fill="#ffd42a" stroke="#1e2125" stroke-width="1.200" stroke-linejoin="round" d="m41 14-7 10h5l-2 8 8-11h-5l2-7z"/></symbol>
+<symbol id="moto" viewBox="0 0 76 40"><g fill="none" stroke="currentColor" stroke-width="4"><circle cx="17" cy="28" r="9"/><circle cx="59" cy="28" r="9"/></g><path fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" d="M59 28 50 7h-6M17 28l13-4"/><path fill="#c8202f" d="M33 13c5-4 13-4 18-1l1 5-8 5H31l-3-4z"/><path fill="currentColor" d="M12 13h16l5 5-3 4c-6-1-12-3-18-9z"/><path fill="#6a6f76" d="M30 22h14l-3 9H31z"/></symbol>
+<symbol id="scoot" viewBox="0 0 76 40"><g fill="none" stroke="currentColor" stroke-width="4"><circle cx="20" cy="31" r="6.500"/><circle cx="59" cy="31" r="6.500"/></g><path fill="none" stroke="currentColor" stroke-width="3.500" stroke-linecap="round" d="M58 28 51 5h-6"/><path fill="#e07b1a" d="M12 25c0-6 5-9 11-9h10l3 9h9l5-15h4l4 15-6 1-3 5H27c0-5-7-8-15-6z"/><path fill="currentColor" d="M16 11h17c2 0 3 2 2 5H18c-2 0-3-3-2-5z"/></symbol>
+<symbol id="other" viewBox="0 0 76 40"><g fill="none" stroke="currentColor" stroke-width="3"><circle cx="13" cy="29" r="7.500"/><circle cx="35" cy="29" r="7.500"/><path stroke-linejoin="round" d="m13 29 6-14h11l5 14M19 15l5 14h-3l9-14M17 11h5M30 15l-1-5h4"/></g><rect x="49" y="4" width="25" height="28" rx="5" fill="#2b7a4b"/><path fill="#d5ecf8" d="M52.500 9h18v10h-18z"/><g fill="#ffd42a"><circle cx="55" cy="26" r="2"/><circle cx="68" cy="26" r="2"/></g><path stroke="currentColor" stroke-width="3" stroke-linecap="round" d="m54 33-3 5M69 33l3 5"/></symbol>
+</svg>
+<span id="ruler" aria-hidden="true" style="position:absolute;visibility:hidden;white-space:nowrap">Imposable</span><div id="app"><header id="head"></header><main id="main"></main><footer id="foot"></footer></div>
+<div id="shield" hidden></div>
+<p id="say" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0"></p>
+<noscript><p style="padding:20px">Ce calcul a besoin de JavaScript. Activez-le dans votre navigateur, puis rechargez la page. <a href="mentions.html">Mentions légales</a></p></noscript>
+<script src="engine.js"></script>
+<script>
+{
+const E = FraisReels, $ = (id) => document.getElementById(id), KEY = 'frais-reels-2', OLD = 'frais-reels-1', main = $('main');
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const typo = (s) => s.replace(/ ([?!:;»])/g, '\u202f$1').replace(/« /g, '«\u202f').replace(/ (€|%|km|CV|cm³)/g, '\u00a0$1');
+const nf = (n, d = 0, min = 0) => Number(n).toLocaleString('fr-FR', { maximumFractionDigits: d, minimumFractionDigits: min }).replace(/\u202f/g, '\u00a0');
+const eur = (n) => nf(Math.round(n)) + '\u00a0€', eur2 = (n) => nf(n, 2, 2) + '\u00a0€', km = (n) => nf(n, 1) + '\u00a0km', val = (n) => (n ? nf(n, 2) : '');
+const pl = (n, one, many = one + 's') => `${nf(n, 1)}\u00a0${n >= 2 ? many : one}`;
+const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'], DAYS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
+const longDate = (d) => { const n = +d.slice(8); return (n === 1 ? '1er' : n) + ' ' + MONTHS[+d.slice(5, 7) - 1]; };
+/** Dates grouped by month: "9, 10 et 12 novembre, 3 mars". */
+const dates = (a) => { const by = {}; for (const d of a) (by[+d.slice(5, 7)] ||= []).push(d.endsWith('-01') ? '1er' : String(+d.slice(8))); return Object.entries(by).map(([m, d]) => `${listed(d)}\u00a0${MONTHS[m - 1]}`).join(' ; '); };
+const listed = (a) => (a.length > 1 ? a.slice(0, -1).join(', ') + ' et ' + a[a.length - 1] : a[0] || '');
+const ic = (id) => `<svg class="ln" aria-hidden="true"><use href="#${id}"/></svg>`, pic = (id, c = 'pic') => `<svg class="${c}" viewBox="0 0 76 40" aria-hidden="true"><use href="#${id}"/></svg>`;
+const KINDS = { car: ['Voiture', 'en voiture', 'Ma voiture', { type: 'car', electric: false }], ecar: ['Voiture 100 % électrique', 'en voiture électrique', 'Ma voiture électrique', { type: 'car', electric: true }], moto: ['Moto', 'à moto', 'Ma moto', { type: 'moto', electric: false }], scoot: ['Scooter', 'en scooter', 'Mon scooter', { type: 'moto', electric: false }] };
+const COST = { toll: 'Péages', parking: 'Parking', interest: 'Intérêts du crédit auto, part professionnelle', other: 'Autre frais professionnel' };
+
+// ---- State. D is the engine's own input; U is where the person is in the questions.
+let D, U, R, saver = null, web = false, dir = 1, month = 0, unit = 'day';
+const fresh = () => ({ D: E.normalize({ year: 2026, weeksOff: 5 }), U: { ok: {}, extras: [], cur: 'p0', per: 'year', other: false, step: '', edit: null, snap: null, trail: null, was: null, diff: null, via: {}, drafts: {}, lunch: '', order: 0, pick: null, typed: 0, place: '' } });
+const cur = () => D.periods.find((p) => p.id === U.cur) || D.periods[D.periods.length - 1];
+const before = () => D.periods.find((p) => p.id === 'pb');
+const veh = (p = cur()) => D.vehicles.find((v) => v.id === p.vehicleId);
+const kindOf = (v) => (v.type === 'car' ? (v.electric ? 'ecar' : 'car') : v.type === 'moped' || /scooter/i.test(v.name) ? 'scoot' : 'moto');
+const week = (p) => p.days.filter((d) => !p.remote.includes(d));
+const wrap = () => ({ v: 2, D, U });
+function store() { D = E.normalize(D); try { localStorage.setItem(KEY, JSON.stringify(wrap())); } catch (e) { /* private mode: still works */ } window.claude?.hot?.snapshot?.(wrap); }
+
+/** Turns a file or a record of any version into state: which questions are answered is read from the data. */
+function adopt(raw) {
+  const s = fresh(); s.D = E.normalize(raw); const d = s.D, on = d.periods.filter((p) => E.perWeek(p) && p.km), last = on[on.length - 1] || d.periods[d.periods.length - 1], x = s.U.extras;
+  s.U.cur = last.id;
+  if (d.costs.length) x.push('frais'); if (d.meals.mode !== 'none') x.push('repas'); if (d.trips.length) x.push('deplacements'); if (d.refunds.amount) x.push('remboursements'); if (d.benefits) x.push('chomage'); if (d.apprentice) x.push('apprenti'); if (d.carpool) x.push('covoiturage'); if (d.dues) x.push('syndicat'); if (d.periods.length > 1) x.push('changement');
+  if (last.km && d.salary) for (const k of ['trajet', 'distance', 'raison', 'jours', 'semaines', 'puissance', 'salaire', 'plus', 'frais', 'repas', 'prix', 'deplacements', 'remboursements', 'changement', 'changement-mois', 'avant-vehicule', 'avant-puissance', 'avant-trajet', 'avant-semaines']) s.U.ok[k] = 1;
+  if (d.household) s.U.ok.foyer = 1;
+  if (raw && 'benefits' in raw) for (const k of ['revenus', 'chomage', 'apprenti', 'covoiturage', 'syndicat']) s.U.ok[k] = 1; // older files never asked
+  return s;
+}
+const change = () => { // what the periods say about the change, so it never has to be stored twice
+  if (D.periods.length < 2) return null; if (D.periods.length > 2) return 'many';
+  if (before()) return 'before'; const other = D.periods.find((p) => p.id !== U.cur); return E.perWeek(other) ? 'many' : other.from < cur().from ? 'start' : 'stop';
+};
+
+// ---- The path: which questions this person gets, in order.
+function path() {
+  const p = ['trajet', 'distance']; if (cur().km > 40) p.push('raison'); p.push('jours', 'semaines', 'puissance', 'salaire', 'revenus');
+  if (U.extras.includes('chomage')) p.push('chomage'); if (U.extras.includes('apprenti')) p.push('apprenti'); p.push('foyer', 'plus');
+  const x = (k) => U.extras.includes(k);
+  if (x('frais')) p.push('frais'); if (x('repas')) { p.push('repas'); if (D.meals.mode !== 'none') p.push('prix'); } if (x('deplacements')) p.push('deplacements'); if (x('remboursements')) p.push('remboursements'); if (x('covoiturage')) p.push('covoiturage'); if (x('syndicat')) p.push('syndicat');
+  if (x('changement')) {
+    p.push('changement'); if (U.pick || change() !== 'many') p.push('changement-mois');
+    if (U.ok['changement-mois'] && !U.pick) { if (before()) { if (before().vehicleId !== cur().vehicleId) p.push('avant-vehicule', 'avant-puissance'); if (U.otherWay) p.push('avant-trajet'); } if (D.weeksOff && change() !== 'many') p.push('avant-semaines'); }
+  }
+  return p;
+}
+const missing = () => path().find((k) => !U.ok[k]);
+const AFTER = { resultat: null, declarer: 'resultat', calendrier: 'resultat', calcul: 'resultat', document: 'resultat', sauvegarde: 'resultat', annee: 'resultat', effacer: 'resultat' };
+const KEEP = ['lunch', 'ok', 'extras', 'per', 'typed', 'otherWay', 'cur', 'pick'];
+const snap = () => JSON.stringify({ D, U: Object.fromEntries(KEEP.map((k) => [k, U[k]])) });
+const unsnap = () => { const s = JSON.parse(U.snap); D = E.normalize(s.D); for (const k of KEEP) U[k] = s.U[k]; Object.assign(U, { edit: null, snap: null, trail: null, was: null }); };
+
+// How many steps this page has added to the browser history. Each entry remembers its own number, so the phone's
+// Back and Forward, or a refresh, can never make the count wrong and send the person out of the page.
+let depth = 0, want = '', wait = 0, resTop = 0; // want: where Back must land, whatever the browser history holds
+const setDepth = (n) => { depth = Math.max(0, n); };
+function mark() { try { const n = history.state?.fr; if (Number.isInteger(n)) depth = n; else history.replaceState({ fr: depth }, ''); } catch (e) { /* the count alone still works */ } }
+// A second tap often follows the first by a fraction of a second. When a tap changes the screen, that one spot
+// stays covered until 700 ms after it. Everywhere else, and every later tap, works at once.
+const tap = { x: 0, y: 0, t: -1e4 }; let lift = 0;
+addEventListener('pointerdown', (e) => { if (e.target.id !== 'shield') Object.assign(tap, { x: e.clientX, y: e.clientY, t: performance.now() }); }, true);
+addEventListener('keydown', (e) => { if (e.repeat && e.key === 'Enter') e.preventDefault(); }, true);
+function shield() {
+  const left = tap.t + 700 - performance.now(), el = $('shield'); if (left <= 0) return;
+  el.style.left = tap.x - 48 + 'px'; el.style.top = tap.y - 48 + 'px'; el.hidden = false; clearTimeout(lift); lift = setTimeout(() => { el.hidden = true; }, left);
+}
+function go(id, d = 1) {
+  dir = d; want = ''; clearTimeout(wait); shield();
+  if (location.hash.slice(1) === id) { route(); return; }
+  if (U.edit && !(U.trail?.length === 1)) { if (U.trail) U.trail[U.trail.length - 1] = id; location.replace('#' + id); return; }
+  if (U.trail) U.trail.push(id); if (AFTER[id] && U.step) U.via[id] = U.step;
+  setDepth(depth + 1); location.hash = id;
+}
+/** Goes back n steps in the browser history, so the phone's Back never meets a finished edit again. */
+function jump(n, to) {
+  want = ''; clearTimeout(wait); shield();
+  if (n < 1 || depth < n) { if (location.hash.slice(1) === to) route(); else location.replace('#' + to); return; }
+  setDepth(depth - n); want = to; history.go(-n);
+  wait = setTimeout(() => { if (want) { want = ''; location.replace('#' + to); } }, 300);
+}
+/** Leaves an edit, saved or not, for the screen it was opened from. */
+function leave() { const t = U.trail || ['resultat']; Object.assign(U, { edit: null, snap: null, trail: null }); jump(t.length - 1, t[0]); }
+function back() {
+  dir = -1; const id = U.step, p = path(), i = p.indexOf(id);
+  if (id === 'autre') return U.edit ? go('trajet', -1) : jump(1, 'trajet');
+  if (U.edit) { const t = U.trail; unsnap(); U.trail = t; return leave(); }
+  jump(1, id in AFTER ? (AFTER[U.via[id]] ? U.via[id] : missing() ? 'debut' : 'resultat') : i > 0 ? p[i - 1] : 'debut');
+}
+function route() {
+  mark(); clearTimeout(wait); const to = want; want = '';
+  if (to && (location.hash.slice(1) || 'debut') !== to) { location.replace('#' + to); return; }
+  let id = location.hash.slice(1) || 'debut';
+  if (U.trail) { const k = U.trail.indexOf(id); if (k >= 0) U.trail.length = k + 1; if (U.edit && k === 0) unsnap(); }
+  const p = path(), miss = missing();
+  if (id === 'autre' || id === 'debut' || id === 'sauvegarde' || id === 'effacer') { /* always open */ }
+  else if (id in AFTER) { if (miss) id = U.edit ? miss : Object.keys(U.ok).length ? miss : 'debut'; else if (id === 'resultat' && U.edit) unsnap(); }
+  else if (!p.includes(id)) id = miss || 'resultat';
+  else if (miss && p.indexOf(id) > p.indexOf(miss)) id = miss;
+  if (location.hash.slice(1) !== id && !(id === 'debut' && !location.hash)) { location.replace('#' + id); return; }
+  if (Q[id] && !miss && !U.edit) { location.replace('#resultat'); return; } // questions reopen only from the list of answers
+  if (U.step === 'resultat' && id !== 'resultat') { resTop = main.scrollTop; U.diff = null; }
+  if (id === 'resultat' && U.was) { U.diff = compare(U.was, describe()); U.was = null; if (U.diff && !U.place) resTop = 0; }
+  if (U.drafts.at !== id) U.drafts = {};
+  U.step = id; store(); draw(true);
+}
+function edit(id) { U.why = id; U.was = U.was || describe(); U.snap = snap(); U.edit = id; U.trail = [U.step]; go(id); }
+/** What the person would read about the current answers, to show before and after an edit. */
+function describe() {
+  R = E.compute(D); const v = verdict(), a = {}, real = Math.round(R.real); for (const [k, t] of answers()) a[k] = t; a.annee = `Ce sont mes revenus ${D.year}.`;
+  return { a, real, days: R.tripDays, line: [v.h, v.sum] };
+}
+function compare(was, now) {
+  const rows = [...new Set([...Object.keys(was.a), ...Object.keys(now.a)])].filter((k) => was.a[k] !== now.a[k] && (!/^(frais|repas)$/.test(k) || /^(frais|repas|prix|plus)$/.test(U.why))).map((k) => [was.a[k] || 'Rien', now.a[k] || 'Retiré']);
+  if (was.days !== now.days) rows.push([pl(was.days, 'jour') + ' de route', pl(now.days, 'jour') + ' de route']);
+  const same = was.line[0] === now.line[0], say = (l) => (same ? l[1] || l[0] : [l[0], l[1]].filter(Boolean).join(', '));
+  const line = String(was.line) === String(now.line) ? '' : `Avant : ${say(was.line)}.<br><b>Maintenant : ${say(now.line)}.</b>`; const line2 = was.real === now.real ? '' : `Vos frais réels passent de ${eur(was.real)} à ${eur(now.real)}.`;
+  return rows.length || line || line2 ? { rows, line: line ? line + (line2 && `<br>${line2}`) : line2 ? `L’économie d’impôt ne change pas, mais v${line2.slice(1)}` : 'Le résultat ne change pas.' } : null;
+}
+/** Called when a question has a valid answer. */
+function done(id) {
+  undo = ''; U.ok[id] = 1; U.drafts = {}; if (before() && !U.otherWay) { const { km, days, remote, perWeek, special, reason } = cur(); Object.assign(before(), { km, days, remote, perWeek, special, reason }); } store(); if (navigator.vibrate) try { navigator.vibrate(8); } catch (e) { /* not allowed here */ }
+  const miss = missing();
+  if (U.edit) { if (miss) { U.edit = miss; go(miss); } else leave(); return; }
+  const p = path(); if (miss) go((p.includes(id) && p[p.indexOf(id) + 1]) || miss); else jump(depth - 1, 'resultat'); // Back from the result reaches the start page, never the questions
+}
+
+// ---- Small building blocks
+const opt = (key, value, label, on, small = '', art = '') => `<button type="button" class="opt" data-${key}="${value}" aria-pressed="${!!on}">${art}<span>${label}${small ? `<small>${small}</small>` : ''}</span></button>`;
+const dial = (id, value, unitText, mode, step = 1) => `<div class="dial"><button type="button" class="pm" data-step="${-step}" data-for="${id}" aria-label="Moins">${ic('minus')}</button><div class="stone"><input id="${id}" type="text" inputmode="${mode}" autocomplete="off" enterkeyhint="done" value="${value}" placeholder="0" maxlength="6"><label for="${id}">${ic('pen')}${unitText}</label></div><button type="button" class="pm" data-step="${step}" data-for="${id}" aria-label="Plus">${ic('plus')}</button></div><p class="hint">Touchez le nombre pour l’écrire.</p>`;
+const money = (id, value, label, sub = '') => `<div class="f"><label for="${id}">${label}</label>${sub ? `<span class="small">${sub}</span>` : ''}<div class="money"><input id="${id}" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" value="${value}" maxlength="12"><span aria-hidden="true">€</span></div></div>`;
+const weekRow = (p) => `<div class="week" role="group" aria-label="Jours de trajet">${DAYS.map((d, i) => `<button type="button" data-day="${i}" aria-label="${d}" aria-pressed="${week(p).includes(i)}">${d[0].toUpperCase()}</button>`).join('')}</div>`;
+const slider = (n) => `<div class="slide"><input type="range" id="slide" min="0" max="60" step="1" value="${Math.min(60, n)}" aria-label="Distance en kilomètres"></div><div class="ends" aria-hidden="true"><span>Chez vous</span><span>60 km et plus</span></div>`;
+const yearly = (n) => (U.per === 'month' ? n * 12 : U.per === 'net' ? E.fromTakeHome(n, D.year) : n);
+const num = (id) => { const s = $(id).value.trim(), n = E.num(s); return s && !/^[\d\s\u00a0\u202f.,]+$/.test(s) ? NaN : n; };
+const cvName = (v) => ({ car: { 3: '3 CV ou moins', 7: '7 CV ou plus' }[Math.min(7, Math.max(3, v.cv))] || v.cv + ' CV', moto: v.cv <= 2 ? '1 ou 2 CV' : v.cv <= 5 ? '3 à 5 CV' : 'plus de 5 CV', moped: '50 cm³ ou moins' })[v.type];
+
+function greyCard() {
+  const f = (x, y, k, v, w = 60) => `<text x="${x}" y="${y}" font-size="10" fill="#5b6b70">${k}</text><rect x="${x}" y="${y + 4}" width="${w}" height="16" rx="2" fill="#fff" opacity=".75"/><text x="${x + 5}" y="${y + 16}" font-size="11.500" font-weight="600" fill="#1e2125">${v}</text>`;
+  return `<svg class="doc" viewBox="0 0 360 196" role="img" aria-label="Dessin d’une carte grise. La case P.6 est entourée, en bas à droite de la ligne qui commence par P.1."><rect x="6" y="8" width="348" height="182" rx="10" fill="#b9d6cf"/><path d="M6 60c90-30 220 40 348-6v80c-120 40-240-30-348 6z" fill="#e6cfd8" opacity=".6"/><rect x="6" y="8" width="348" height="26" rx="10" fill="#8fb9b0"/><text x="18" y="26" font-size="12.500" font-weight="800" fill="#1e2125">CERTIFICAT D’IMMATRICULATION</text>${f(18, 48, 'A', 'AB-123-CD', 92)}${f(124, 48, 'B', '12/03/2019', 92)}${f(230, 48, 'D.1', 'MARQUE', 108)}${f(18, 88, 'D.3', 'MODÈLE', 198)}${f(230, 88, 'E', 'VF1 000 000', 108)}${f(18, 140, 'P.1', '1199')}${f(90, 140, 'P.2', '61')}${f(162, 140, 'P.3', 'ES')}<g><rect x="234" y="120" width="108" height="58" rx="10" fill="#ffd42a" stroke="#1e2125" stroke-width="3"/><text x="246" y="156" font-size="21" font-weight="800" fill="#1e2125">P.6</text><rect x="291" y="131" width="40" height="36" rx="5" fill="#fff"/><text x="311" y="157" font-size="22" font-weight="800" text-anchor="middle" fill="#1e2125">?</text></g></svg>`;
+}
+function paySlip() {
+  const line = (y, a, b) => `<rect x="22" y="${y}" width="${a}" height="7" rx="3" fill="#d0d2d4"/><rect x="${338 - b}" y="${y}" width="${b}" height="7" rx="3" fill="#d0d2d4"/>`;
+  return `<svg class="doc" viewBox="0 0 360 172" role="img" aria-label="Dessin d’un bulletin de paie. La ligne « cumul net imposable » est entourée, en bas."><path d="M8 6h344v160l-14-8-14 8-14-8-14 8-14-8-14 8-14-8-14 8-14-8-14 8-14-8-14 8-14-8-14 8-14-8-14 8-14-8-14 8-14-8-14 8-14-8-14 8-14-8-14 8-8-4z" fill="#f7f7f4" stroke="#c4c6c8"/><text x="22" y="30" font-size="14" font-weight="800" fill="#1e2125">Bulletin de paie</text><text x="338" y="30" font-size="13" text-anchor="end" fill="#575c63">décembre</text>${line(46, 120, 46)}${line(62, 90, 38)}${line(78, 140, 42)}<rect x="14" y="98" width="332" height="44" rx="10" fill="#ffd42a" stroke="#1e2125" stroke-width="3"/><text id="slipLab" x="26" y="126" font-size="15.500" font-weight="800" fill="#1e2125">Cumul net imposable</text><text id="slipVal" x="334" y="126" font-size="17" font-weight="800" text-anchor="end" fill="#1e2125">?</text></svg>`;
+}
+const scene = () => `<svg class="scene" viewBox="0 0 390 300" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path fill="var(--sky)" d="M-1500-900h3400v1300h-3400z"/><circle cx="292" cy="74" r="30" fill="var(--sel)"/><path fill="var(--hill)" d="M-400 214C-260 150-120 170-20 196c90 24 150-50 250-36s120 50 190 40 220-60 380 0v200H-400z"/><path fill="var(--hill2)" d="M-400 250c200-40 330-30 480-14s260-30 380-10 200 20 340 6v168H-400z"/>
+<g><path fill="light-dark(#fff,#e6e4dc)" d="M34 176h72v58H34z"/><path fill="light-dark(#e4e2da,#c9c7be)" d="M84 176h22v58H84z"/><path fill="#c8202f" d="m24 180 46-38 46 38z"/><path fill="#33373d" d="M60 204h18v30H60z"/><path fill="var(--sel)" d="M41 190h13v12H41zM88 190h12v12H88z"/></g>
+<g><path fill="light-dark(#5a7690,#4c6176)" d="M288 120h70v114h-70z"/><path fill="light-dark(#46607a,#3c4e60)" d="M336 120h22v114h-22z"/><g fill="light-dark(#d5ecf8,#ffd42a)">${[132, 152, 172, 192].map((y) => [296, 312].map((x) => `<path d="M${x} ${y}h11v12h-11z"/>`).join('') + `<path opacity=".7" d="M341 ${y}h11v12h-11z"/>`).join('')}</g><path fill="#1e2125" d="M306 214h16v20h-16z"/></g>
+<path fill="#33373d" d="M-1500 234h3400v36h-3400z"/><path stroke="#fff" stroke-width="3" stroke-dasharray="20 16" d="M-1500 252h3400"/><path fill="var(--hill)" d="M-1500 270h3400v140h-3400z"/><g class="drive"><svg x="150" y="206" width="84" height="46"><use href="#car"/></svg></g></svg>`;
+
+// ---- The questions. html() draws, check() returns an error or nothing.
+const power = (who) => {
+  const v = veh(who()), sc = kindOf(v) === 'scoot', k = v.type === 'car', on = (cv, t) => U.ok[U.step] && !v.cvUnknown && v.type === (t || v.type) && v.cv === cv;
+  return { v, sc, k, html: `${greyCard()}${k ? '' : `<label class="chk" style="margin:-6px 0 8px"><input type="checkbox" id="elec" ${v.electric ? 'checked' : ''}>Il roule à 100 % à l’électricité</label>`}${k ? `<div class="cvs">${[3, 4, 5, 6, 7].map((n) => opt('cv', n, n === 7 ? '7+' : n, U.ok[U.step] && !v.cvUnknown && Math.min(7, Math.max(3, v.cv)) === n)).join('')}</div><p class="small" style="margin:8px 0 14px">1 ou 2 ? Touchez 3 : c’est le même tarif.</p>` : `<div class="opts">${sc ? opt('cv', 0, '50 cm³ ou moins', on(v.cv, 'moped'), 'Pas besoin de la carte grise') : ''}${[[2, '1 ou 2'], [5, '3, 4 ou 5'], [6, '6 ou plus']].map(([n, t]) => opt('cv', n, t, U.ok[U.step] && !v.cvUnknown && v.type === 'moto' && cvName(v) === cvName({ type: 'moto', cv: n }))).join('')}</div><div style="height:10px"></div>`}
+    <div class="opts">${opt('cv', 'x', 'Je ne sais pas', U.ok[U.step] && v.cvUnknown, 'On compte le minimum, vous corrigerez plus tard')}</div>` };
+};
+function setPower(v, x) {
+  if (x === 'x') Object.assign(v, { cv: v.type === 'car' ? 3 : 1, cvUnknown: true }, kindOf(v) === 'scoot' ? { type: 'moped' } : {});
+  else Object.assign(v, { cv: +x || 1, cvUnknown: false }, v.type === 'car' ? {} : { type: x === '0' ? 'moped' : 'moto' });
+}
+const kindOpts = (v, ok) => Object.entries(KINDS).map(([k, x]) => opt('kind', k, x[0], ok && kindOf(v) === k, '', pic(k))).join('');
+const setKind = (v, k) => { const same = kindOf(v) === k; Object.assign(v, { name: KINDS[k][2] }, same ? {} : { ...KINDS[k][3], cv: 5, cvUnknown: false }); return same; };
+const PAY = [['chomage', 'Du chômage ou des indemnités d’arrêt maladie', 'Versés par France Travail ou la Sécurité sociale'], ['apprenti', 'Un salaire d’apprenti', 'Une grande partie n’est pas imposable']];
+const EX = [['frais', 'Des péages, du parking ou un crédit auto'], ['repas', 'Des déjeuners loin de chez vous', 'Trop loin pour rentrer manger'], ['deplacements', 'Des déplacements professionnels', 'Clients, formations… pas votre trajet habituel'], ['remboursements', 'De l’argent de votre employeur pour ces frais'], ['covoiturage', 'De l’argent de vos passagers', 'En covoiturage'], ['syndicat', 'Une cotisation syndicale'], ['changement', 'Un changement en cours d’année', 'Voiture, travail, adresse, arrivée ou départ']];
+const SHORT = { chomage: 'chômage ou indemnités', apprenti: 'salaire d’apprenti', covoiturage: 'covoiturage', syndicat: 'cotisation syndicale', frais: 'péages, parking ou crédit', repas: 'déjeuners', deplacements: 'déplacements', remboursements: 'employeur', changement: 'changement', car: 'autre véhicule', way: 'autre trajet', start: 'arrivée dans l’année', stop: 'départ dans l’année' };
+const cap = (t) => t[0].toUpperCase() + t.slice(1);
+/** The Continue button says back what was picked. Its height never changes, so nothing moves. */
+const echo = (none, keys) => (keys.length ? `<span>${U.edit ? 'Valider' : 'Continuer'}<small>${cap(listed(keys.map((k) => SHORT[k])))}</small></span>` : `<span>${none}</span>`);
+const total = () => D.trips.length <= 1 && (!D.trips[0] || D.trips[0].id === 'total');
+
+const ticks = (all) => `<div class="opts">${all.map(([k, l, s]) => `<button type="button" class="opt" data-ex="${k}" aria-pressed="${U.extras.includes(k)}"><span class="tick">${ic('ok')}</span><span>${l}${s ? `<small>${s}</small>` : ''}</span></button>`).join('')}</div>`;
+/** One yearly amount, the shape shared by several small questions. */
+const amount = (id, key, extra, none) => () => { const n = num(id); if (Number.isNaN(n)) return 'Écrivez un montant en chiffres.'; if (!$(id).value.trim()) return 'Écrivez un montant, ou 0 s’il n’y en a pas.'; if (n > 60000) return 'C’est beaucoup. Vérifiez le montant.'; D[key] = n; if (!n) U.extras = U.extras.filter((x) => x !== extra); };
+
+const Q = {
+  trajet: { t: () => 'Comment allez-vous au travail ?', s: 'Votre véhicule, ou celui de votre conjoint marié ou pacsé. S’il a changé cette année, on vous le demandera plus loin.', html: () => `<div class="opts">${kindOpts(veh(), U.ok.trajet)}${opt('kind', 'other', 'Autrement', false, 'Transports, voiture prêtée ou de l’entreprise', pic('other'))}</div>`,
+    pick: (d) => { if (d.kind === 'other') { U.other = true; go('autre'); return; } U.other = false; if (!setKind(veh(), d.kind)) delete U.ok.puissance; done('trajet'); }, auto: true },
+  distance: { t: () => 'Quelle distance jusqu’au travail ?', s: 'L’aller seulement, par la route, pour votre travail actuel.', html: () => dial('km', val(cur().km), 'km à l’aller', 'decimal') + slider(cur().km),
+    check: () => { const n = num('km'); if (Number.isNaN(n)) return 'Écrivez un nombre, par exemple 12.'; if (!n) return 'Faites glisser la voiture, ou écrivez la distance.'; if (n > 1000) return 'Ce n’est pas possible chaque jour. Écrivez les kilomètres d’un seul aller.'; if (n > 120) { const q = query('km' + n, `${km(n)} à l’aller, soit ${km(2 * n)} par jour de travail. C’est bien ça ?`, 'Oui, c’est bien ça'); if (q) return q; } cur().km = n; } },
+  raison: { t: () => 'Pourquoi plus de 40 km ?', s: 'Normalement, seuls les 40 premiers kilomètres comptent. Sauf si vous avez une bonne raison.', html: () => { const on = (r) => U.ok.raison && cur().special && cur().reason.startsWith(r); return `<div class="opts">${opt('why', 'work', 'Pour le travail', on('Emploi'), 'Mutation, contrat court, emploi du conjoint')}${opt('why', 'home', 'Pour la famille ou la santé', on('Famille'), 'La vôtre ou celle d’un proche')}${opt('why', 'no', 'Par choix', U.ok.raison && !cur().special, 'On comptera 40 km')}</div><p class="small" style="margin-top:16px">Avec une bonne raison, tous les kilomètres comptent. Il faudra l’expliquer dans la déclaration, et c’est le fisc qui décide.</p>`; },
+    pick: (d) => { cur().special = d.why !== 'no'; cur().reason = { work: 'Emploi (mutation, contrat court ou emploi du conjoint)', home: 'Famille ou santé', no: '' }[d.why]; done('raison'); }, auto: true },
+  jours: { t: () => 'Quels jours faites-vous la route ?', s: 'Sans les jours de télétravail.', html: () => { const p = cur(), v = p.perWeek !== null; return `<div id="fixed" ${v ? 'hidden' : ''}>${weekRow(p)}<p id="count" style="margin:16px 0 0;font-weight:600"></p></div><div id="flex" ${v ? '' : 'hidden'}>${dial('per', val(p.perWeek || 3), 'jours par semaine, en moyenne', 'decimal')}</div><button type="button" class="link" id="flip" style="margin-top:14px">${v ? 'Ce sont toujours les mêmes jours' : 'Ça varie d’une semaine à l’autre'}</button>`; },
+    check: () => { const p = cur(); if (p.perWeek !== null) { const n = num('per'); if (!n || n > 7) return 'Indiquez un nombre de jours, de 1 à 7.'; p.perWeek = n; } else if (!week(p).length) return 'Touchez au moins un jour.'; } },
+  semaines: { t: () => 'Combien de semaines sans faire la route ?', s: 'Dans l’année, en tout : congés, RTT, arrêts, et vacances scolaires si vous ne travaillez pas. Les jours fériés sont déjà retirés.', html: () => dial('weeks', D.weeksOff ? val(D.weeksOff) : '0', 'semaines', 'decimal') + (D.leave.length ? '<p class="small" style="margin-top:18px">Les absences déjà datées dans votre calendrier ne sont pas comptées deux fois.</p>' : ''),
+    check: () => { const n = num('weeks'); if (!$('weeks').value.trim()) return 'Écrivez un nombre. Mettez 0 si vous avez fait la route toutes les semaines.'; if (Number.isNaN(n) || n > 52) return 'Indiquez un nombre de semaines, de 0 à 52.'; if (n > 20) { const q = query('weeks' + n, `${pl(n, 'semaine')} sans faire la route dans l’année. C’est bien ça ?`, 'Oui, c’est bien ça'); if (q) return q; } D.weeksOff = n; if (before() && D.weeksBefore !== null) { const rest = n - D.weeksBefore; if (rest < 0 || rest > E.compute(D).commute.rows[1].span / 7) delete U.ok['avant-semaines']; } } },
+  puissance: { t: () => (kindOf(veh()) === 'scoot' ? 'Quel scooter avez-vous ?' : 'Sur la carte grise, quel chiffre en P.6 ?'), s: () => (kindOf(veh()) === 'scoot' ? 'Au-dessus de 50 cm³, regardez la case P.6 de la carte grise : c’est la puissance fiscale, en chevaux (CV).' : 'C’est la puissance fiscale, en chevaux (CV). Elle fixe le tarif par kilomètre.'), html: () => power(cur).html, pick: (d) => { setPower(veh(), d.cv); done('puissance'); }, auto: true },
+  salaire: { t: () => 'Combien gagnez-vous ?', s: 'Le « net imposable » de votre bulletin, ou ce que vous recevez en banque.', html: () => { const m = U.per; return `${jobs() ? '<p class="warn"><b>Votre travail a changé cette année.</b> Le cumul de décembre ne compte souvent que le dernier employeur : additionnez les deux.</p>' : ''}${m === 'net' || jobs() ? '' : paySlip()}<div class="seg" role="group" aria-label="Ce que vous connaissez" style="margin-bottom:12px">${[['year', 'Imposable par an'], ['month', 'Imposable par mois'], ['net', 'Reçu en banque']].map(([k, t]) => `<button type="button" data-per="${k}" aria-pressed="${m === k}">${t}</button>`).join('')}</div>${m === 'net' ? '<p class="lab" style="margin:0 0 8px">Ce que vous recevez un mois normal</p>' : ''}<div class="money"><input id="pay" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-label="Net imposable, en euros" value="${val(m === 'net' ? U.typed : D.salary && (m === 'month' ? Math.round(D.salary / 12) : D.salary))}" maxlength="12"><span aria-hidden="true">€</span></div><button type="button" class="link" id="toNet" data-per="net" hidden>C’est un mois ? Passer à « Reçu en banque »</button><p class="small" id="payNote" style="margin:10px 0 0"></p>${jobs() ? '' : '<p class="small" style="margin:12px 0 0">Deux employeurs dans l’année ? Additionnez le dernier cumul de chacun.</p>'}`; },
+    check: () => { const n = num('pay'), y = yearly(n); if (Number.isNaN(n)) return 'Écrivez un montant en chiffres, par exemple 24 000.'; if (!n) return 'Écrivez un montant, même approximatif.'; if (y < 6000 || y > 300000) { const q = query('pay' + y, `Cela fait ${eur(y)} sur l’année. C’est bien ça ?`, 'Oui, c’est bien ça'); if (q) return q; } if (y > 5e6) return 'C’est beaucoup. Vérifiez le montant.'; D.salary = Math.round(y * 100) / 100; U.typed = n; } },
+  revenus: { t: () => 'Avez-vous aussi touché…', s: 'Dans la même année. Touchez ce qui vous concerne.', html: () => ticks(PAY), tall: true, cta: () => echo('Rien de tout ça', U.extras.filter((k) => PAY.some((x) => x[0] === k))),
+    check: () => { for (const [k] of PAY) if (!U.extras.includes(k)) { D[k === 'chomage' ? 'benefits' : 'apprentice'] = 0; delete U.ok[k]; } } },
+  chomage: { t: () => 'Combien de chômage ou d’indemnités ?', s: 'Le choix entre les 10 % et les frais réels porte sur tout : ce montant compte aussi.', html: () => money('benefits', val(D.benefits), 'Montant imposable de l’année', 'Il est sur l’attestation de France Travail ou de la Sécurité sociale. Pas ce que votre employeur a déjà mis sur vos bulletins.'), check: amount('benefits', 'benefits', 'chomage') },
+  apprenti: { t: () => 'Combien en apprentissage ?', s: () => `Seul ce qui dépasse ${eur(E.RATES[E.LATEST_RATES].apprentice)} dans l’année est imposable. Un contrat de professionnalisation ne compte pas.`, html: () => money('appr', val(D.apprentice || D.salary), 'Net imposable gagné comme apprenti', 'Laissez ce montant si vous n’avez eu que ce contrat dans l’année.'), check: () => { const n = num('appr'); if (n > D.salary) return `Vous avez dit gagner ${eur(D.salary)} en tout dans l’année.`; return amount('appr', 'apprentice', 'apprenti')(); } },
+  plus: { t: () => 'Avez-vous aussi eu…', s: 'Touchez ce qui vous concerne. Tout cela change le résultat.', html: () => ticks(EX), tall: true, cta: () => echo('Rien de tout ça', U.extras.filter((k) => EX.some((x) => x[0] === k))),
+    check: () => { const x = (k) => U.extras.includes(k); if (!x('frais')) D.costs = []; if (!x('repas')) D.meals = { mode: 'none' }; if (!x('deplacements')) D.trips = []; if (!x('remboursements')) D.refunds = { amount: 0 }; if (!x('covoiturage')) D.carpool = 0; if (!x('syndicat')) D.dues = 0; if (!x('changement')) dropChange(); for (const [k] of EX) if (!x(k)) delete U.ok[k]; } },
+  frais: { t: () => 'Combien pour ces frais ?', s: 'Gardez les tickets. Le carburant, l’assurance et l’entretien sont déjà dans le tarif par kilomètre.', html: () => { for (const k of ['toll', 'parking']) if (!D.costs.some((c) => c.kind === k)) D.costs.push({ id: 'c-' + k, kind: k, label: '', amount: 0, per: 'year' }); D = E.normalize(D); return [...D.costs].sort((a, b) => ['toll', 'parking', 'interest', 'other'].indexOf(a.kind) - ['toll', 'parking', 'interest', 'other'].indexOf(b.kind)).map((c) => `<div class="f"><label for="${c.id}">${c.kind === 'toll' || c.kind === 'parking' ? COST[c.kind] + (c.label ? ' : ' + esc(c.label) : '') : c.kind === 'interest' ? COST.interest : 'Autre frais pour votre travail'}</label>${c.kind === 'other' ? `<input data-label="${c.id}" aria-label="Lequel ?" placeholder="Lequel ?" autocomplete="off" value="${esc(c.label)}">` : ''}<div class="money"><input id="${c.id}" data-cost inputmode="decimal" autocomplete="off" style="font-size:24px;min-height:50px" value="${val(c.amount)}"><span aria-hidden="true" style="font-size:20px">€</span></div><div class="seg" role="group" aria-label="Ce montant est payé">${[['year', 'par an'], ['month', 'par mois'], ['day', 'par jour']].map(([k, t]) => `<button type="button" data-cper="${c.id}/${k}" aria-pressed="${c.per === k}">${t}</button>`).join('')}</div></div>`).join('') + (D.costs.some((c) => c.kind === 'interest') ? '<p class="small">Crédit : seulement les intérêts, jamais le capital, et seulement la part du travail. Si 60 % de vos kilomètres sont pour le travail, comptez 60 % des intérêts.</p>' : '<button type="button" class="link" id="addLoan">J’ai un crédit pour ce véhicule</button><br>') + '<button type="button" class="link" id="addCost">Ajouter un autre frais</button>'; },
+    check: () => { let some = D.costs.some((c) => $(c.id).value.trim()); if (!some) return 'Écrivez au moins un montant, ou 0 s’il n’y en a pas.'; for (const c of D.costs) { const n = num(c.id); if (Number.isNaN(n)) { $(c.id).focus(); return 'Écrivez un montant en chiffres.'; } c.amount = n; const l = document.querySelector(`[data-label="${c.id}"]`); if (l) c.label = l.value; } const all = E.compute(D).costTotal; if (all > 6000) { const q = query('f' + all, `Cela fait ${eur(all)} sur l’année. C’est bien ça ?`, 'Oui, c’est bien ça'); if (q) return q; } if (!D.costs.some((c) => c.amount)) { U.extras = U.extras.filter((x) => x !== 'frais'); D.costs = []; } } },
+  repas: { t: () => 'Où déjeunez-vous les jours de travail ?', s: 'Seulement si la distance ou vos horaires vous empêchent de rentrer.', html: () => { const m = D.meals, ok = U.ok.repas; return `<div class="opts">${opt('meal', 'canteen', 'À la cantine', ok && m.mode === 'receipts' && m.canteen)}${opt('meal', 'receipts', 'J’achète mon repas', ok && m.mode === 'receipts' && !m.canteen, 'Et je garde les tickets')}${opt('meal', 'flat', 'Gamelle, sans cantine sur place', ok && m.mode === 'flat', 'Ou repas achetés sans garder les tickets')}${opt('meal', 'none', 'Gamelle, avec une cantine sur place', ok && m.mode === 'none', 'Ces repas ne se déduisent pas')}</div>`; },
+    pick: (d) => { const same = D.meals.mode === (d.meal === 'canteen' ? 'receipts' : d.meal) && D.meals.canteen === (d.meal === 'canteen'); Object.assign(D.meals, { mode: d.meal === 'canteen' ? 'receipts' : d.meal, canteen: d.meal === 'canteen' }); if (!same || U.edit) delete U.ok.prix; if (d.meal === 'none') say('Sans ticket et avec une cantine, les repas ne se déduisent pas.'); done('repas'); }, auto: true },
+  prix: { t: () => (D.meals.mode === 'flat' ? 'Recevez-vous des titres-restaurant ?' : 'Combien coûte un déjeuner ?'), s: () => `Un repas à la maison est estimé à ${eur2(E.RATES[E.LATEST_RATES].homeMeal)} par le fisc. ${D.meals.mode === 'flat' ? 'C’est ce qui est déduit par jour de travail, moins la part de l’employeur.' : 'Seul ce qui dépasse se déduit.'}`, html: () => (D.meals.mode === 'flat' ? '' : money('price', val(D.meals.price), 'Prix d’un déjeuner, en moyenne')) + money('boss', val(D.meals.employer), 'Part payée par l’employeur', 'Par titre-restaurant. Laissez vide si vous n’en avez pas.') + `<div class="f"><label for="count">Nombre de déjeuners dans l’année</label><input id="count" inputmode="numeric" autocomplete="off" value="${D.meals.count ?? E.compute(D).tripDays}"></div>`,
+    check: () => { const a = $('price') ? num('price') : 0, b = num('boss'), c = num('count'); if (Number.isNaN(a + b + c)) return 'Écrivez les montants en chiffres.'; if ($('price') && !a) return 'Écrivez le prix d’un déjeuner.'; if (!$('count').value.trim()) return 'Écrivez le nombre de déjeuners.'; if (a > 50) { const q = query('m' + a, `${eur2(a)} par déjeuner, en moyenne. C’est bien ça ?`, 'Oui, c’est bien ça'); if (q) return q; } if (c > 366) return 'Il y a au plus un déjeuner par jour.'; const days = E.compute(D).tripDays; if (c > days) { const q = query(`n${c}/${days}`, `${pl(c, 'déjeuner')} pour ${pl(days, 'jour')} de route : c’est plus d’un par jour de travail sur place. C’est bien ça ?`, 'Oui, c’est bien ça'); if (q) return q; U.lunch = `${c}/${days}`; } Object.assign(D.meals, { price: a, employer: b, count: Math.round(c) === E.compute(D).tripDays ? null : Math.round(c) }); } },
+  deplacements: { t: () => 'Combien de kilomètres pour vos déplacements ?', s: () => (total() ? 'Clients, formations… Le total de l’année, aller et retour. Votre trajet habituel est déjà compté.' : 'Un trajet par ligne, aller et retour compris.'), html: () => (total() ? dial('tkm', val(D.trips[0]?.km), 'km dans l’année', 'decimal', 10) + '<button type="button" class="link" id="oneByOne" style="margin-top:16px">Je préfère les noter un par un</button><p class="small">C’est mieux pour le justificatif, et vous pourrez le faire plus tard.</p>' : D.trips.map((t, i) => `<div class="item"><div class="f"><label for="l-${t.id}">Trajet ${i + 1} : où et pourquoi ?</label><input id="l-${t.id}" data-trip="${t.id}/label" autocomplete="off" value="${esc(t.label)}"></div><div class="two f" style="grid-template-columns:1.4fr 1fr;gap:10px"><div class="f" style="margin:0"><label for="d-${t.id}">Date</label><input id="d-${t.id}" type="date" data-trip="${t.id}/date" min="${D.year}-01-01" max="${D.year}-12-31" value="${t.date}"></div><div class="f" style="margin:0"><label for="k-${t.id}">Km</label><input id="k-${t.id}" data-trip="${t.id}/km" inputmode="decimal" autocomplete="off" value="${val(t.km)}"></div></div>${D.vehicles.length > 1 ? `<div class="f"><label for="v-${t.id}">Avec</label><select id="v-${t.id}" data-trip="${t.id}/vehicleId">${D.vehicles.map((v) => `<option value="${esc(v.id)}"${v.id === t.vehicleId ? ' selected' : ''}>${esc(v.name || 'Véhicule')}</option>`).join('')}</select></div>` : ''}<button type="button" class="link" data-rm="${t.id}" aria-label="Supprimer le trajet ${i + 1}">Supprimer</button></div>`).join('') + '<button type="button" class="sec" id="addTrip">Ajouter un trajet</button>'),
+    check: () => { if (total()) { const n = num('tkm'); if (Number.isNaN(n) || !$('tkm').value.trim()) return 'Écrivez le total, ou 0 si vous n’en avez pas.'; if (n > 150000) return 'Personne ne fait autant de route en un an. Vérifiez le total.'; if (n > 20000) { const q = query('t' + n, `${km(n)} pour ces déplacements, en plus du trajet habituel. C’est bien ça ?`, 'Oui, c’est bien ça'); if (q) return q; } D.trips = n ? [{ id: 'total', date: D.year + '-12-31', label: 'Trajets professionnels, total de l’année', km: n, vehicleId: veh().id }] : []; } else { for (const t of D.trips) if (!E.num(t.km) || t.km > 5000) { $('k-' + t.id).focus(); return t.km > 5000 ? 'Ce trajet est trop long pour une seule fois. Vérifiez les kilomètres.' : 'Il manque les kilomètres d’un trajet.'; } } if (!D.trips.length) U.extras = U.extras.filter((x) => x !== 'deplacements'); } },
+  remboursements: { t: () => 'Combien votre employeur vous a-t-il versé ?', s: 'Pour vos trajets, vos repas ou vos péages, sur l’année. Avec les frais réels, cette somme s’ajoute à votre salaire.', html: () => money('refund', val(D.refunds.amount), 'Total de l’année', 'Indemnités kilométriques, prime transport ou carburant, forfait mobilité. Sans ce qui est déjà dans votre net imposable, ni les titres-restaurant.') + `<label class="chk"><input type="checkbox" id="taxed" ${D.refunds.taxedWithFlat ? 'checked' : ''}><span>Mon employeur m’a dit que cette somme est imposable dans tous les cas</span></label><p class="small">Dans le doute, ne cochez pas.</p>`,
+    check: () => { const n = num('refund'); if (Number.isNaN(n)) return 'Écrivez un montant en chiffres.'; if (!$('refund').value.trim()) return 'Écrivez un montant, ou 0 s’il n’y en a pas.'; if (n > 8000) { const q = query('r' + n, `${eur(n)} versés par votre employeur pour vos frais. C’est bien ça ?`, 'Oui, c’est bien ça'); if (q) return q; } D.refunds = { amount: n, taxedWithFlat: $('taxed').checked }; if (!n) U.extras = U.extras.filter((x) => x !== 'remboursements'); } },
+  covoiturage: { t: () => 'Combien vos passagers vous ont-ils versé ?', s: 'Vous déclarez seulement ce qui reste à votre charge.', html: () => money('carpool', val(D.carpool), 'Total de l’année', 'Espèces, virements ou application de covoiturage.') + '<p class="small">Vous roulez avec votre conjoint ? Les kilomètres faits ensemble comptent pour un seul de vous deux.</p>', check: amount('carpool', 'carpool', 'covoiturage') },
+  syndicat: { t: () => 'Combien de cotisation syndicale ?', s: 'Avec les 10 %, elle donne un crédit d’impôt. Avec les frais réels, ce crédit disparaît et elle devient un frais.', html: () => money('dues', val(D.dues), 'Payée dans l’année', 'Le montant est sur le reçu de votre syndicat.'), check: amount('dues', 'dues', 'syndicat') },
+  foyer: { t: () => 'Qui est sur votre déclaration ?', s: 'Pour estimer votre impôt.', html: () => { const h = D.household, k = h?.children || 0; return `<div class="cvs" style="--n:2">${[['0', 'Moi seulement'], ['1', 'À deux, mariés ou pacsés']].map(([v, t]) => `<button type="button" class="opt" style="font-size:18px" data-two="${v}" aria-pressed="${!!h && h.couple === (v === '1')}">${t}</button>`).join('')}</div>
+    <div class="kids"><label for="kids">Enfants à charge</label><button type="button" class="pm" data-step="-1" data-for="kids" aria-label="Un enfant de moins">${ic('minus')}</button><input id="kids" inputmode="numeric" autocomplete="off" value="${k}" maxlength="2"><button type="button" class="pm" data-step="1" data-for="kids" aria-label="Un enfant de plus">${ic('plus')}</button></div>
+    <div id="lone" ${h && !h.couple && k ? '' : 'hidden'}><p class="lab" id="loneL" style="margin:0 0 8px">Vivez-vous en couple ?</p><div class="seg" role="group" aria-labelledby="loneL"><button type="button" data-lone="1" aria-pressed="${U.ok.foyer && !!h?.lone}">Non</button><button type="button" data-lone="0" aria-pressed="${U.ok.foyer && !!h && !h.lone}">Oui, sans mariage ni pacs</button></div></div>
+    <div id="mate" ${h?.couple ? '' : 'hidden'}><label class="lab" for="partner">Net imposable de l’autre personne, sur l’année</label><div class="money" style="margin:8px 0 6px"><input id="partner" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" value="${h?.couple && h.partner !== null ? (h.partner ? val(h.partner) : '0') : ''}" maxlength="12"><span aria-hidden="true">€</span></div><button type="button" class="opt" id="mateX" aria-pressed="${!!(U.ok.foyer && h?.couple && h.partner === null)}" style="min-height:56px"><span class="tick">${ic('ok')}</span><span>Je ne sais pas</span></button><p class="small" style="margin:10px 0 0">Un montant approximatif suffit. Sans revenu, écrivez 0.</p></div>`; },
+    check: () => { const h = D.household, k = num('kids'); if (!h) return 'Touchez « Moi seulement » ou « À deux ».'; if (Number.isNaN(k) || k > 12) return 'Indiquez un nombre d’enfants.'; h.children = Math.round(k); if (h.couple) { const free = $('mateX').getAttribute('aria-pressed') === 'true', v = $('partner').value.trim(), n = num('partner'); if (!free && (!v || Number.isNaN(n))) return 'Écrivez un montant, ou touchez « Je ne sais pas ».'; h.partner = free ? null : n; h.lone = false; } else { const on = document.querySelector('[data-lone][aria-pressed=true]'); if (h.children && !on) return 'Dites si vous vivez en couple.'; h.lone = !!h.children && on.dataset.lone === '1'; } } },
+  changement: { t: () => 'Qu’est-ce qui a changé ?', s: 'Vous avez déjà décrit votre situation la plus récente.', html: () => { const h = picks(); return `${change() === 'many' && !U.pick ? '<p class="card">Votre sauvegarde contient plusieurs changements. Ils sont gardés. Un choix ici les remplacera tous.</p>' : ''}<div class="opts">${[['car', 'Avant, j’avais un autre véhicule'], ['way', 'Avant, j’avais un autre trajet', 'Autre travail ou autre adresse'], ['start', 'J’ai commencé à travailler en cours d’année'], ['stop', 'J’ai arrêté de travailler en cours d’année']].map(([k, l, s]) => `<button type="button" class="opt" data-ch="${k}" aria-pressed="${!!h[k]}"><span class="tick">${ic('ok')}</span><span>${l}${s ? `<small>${s}</small>` : ''}</span></button>`).join('')}</div>`; },
+    tall: true, cta: () => echo(change() === 'many' && !U.pick ? 'Garder mes changements' : 'Rien n’a changé', Object.keys(picks()).filter((k) => picks()[k])),
+    check: () => { const h = picks(); if (!Object.values(h).some(Boolean)) { if (change() === 'many' && !U.pick) return; U.extras = U.extras.filter((x) => x !== 'changement'); dropChange(); } else if (U.edit) delete U.ok['changement-mois']; } },
+  'changement-mois': { t: () => (picks().stop ? 'Quand avez-vous arrêté ?' : picks().start ? 'Quand avez-vous commencé ?' : 'Depuis quand est-ce différent ?'), s: () => (picks().stop ? 'Au début de quel mois ?' : 'Depuis le début de quel mois ? Prenez le plus proche.'), html: () => { const w = month0(); return `<div class="cvs" style="--n:3">${MONTHS.map((m, i) => (i ? `<button type="button" class="opt" style="font-size:17px;font-weight:600;min-height:56px" data-when="${i + 1}" aria-pressed="${w === i + 1}">${m}</button>` : '')).join('')}</div>`; },
+    tall: true, cta: () => { const w = month0(); return w ? `<span>${U.edit ? 'Valider' : 'Continuer'}<small>${picks().stop ? 'Arrêt en' : 'Depuis'} ${MONTHS[w - 1]}</small></span>` : 'Continuer'; },
+    check: () => { const w = month0(); if (!w) return 'Touchez un mois.'; if (U.pick || !D.periods[1] || w !== +D.periods[1].from.slice(5, 7)) { setChange(picks(), w); delete U.ok['avant-semaines']; } U.pick = U.when = null; } },
+  'avant-semaines': { t: () => { const m = MONTHS[+D.periods[1].from.slice(5, 7) - 1], c = change(); return c === 'before' ? `Et vos ${pl(D.weeksOff, 'semaine')} sans route, combien avant ${m} ?` : `Combien de semaines sans route ${c === 'start' ? 'depuis' : 'avant'} ${m} ?`; }, s: () => (change() === 'before' ? 'Le trajet n’était pas le même : cela change le calcul.' : 'Congés, RTT, arrêts, seulement pendant que vous travailliez ici.'),
+    html: () => { const c = change(), part = (+D.periods[1].from.slice(5, 7) - 1) / 12, share = Math.round(D.weeksOff * (c === 'start' ? 1 - part : part)); return dial('wb', U.ok['avant-semaines'] ? String(val(c === 'before' ? D.weeksBefore : D.weeksOff) || 0) : String(share), 'semaines', 'decimal') + (c === 'before' ? '<p id="wbNote" style="text-align:center;font-weight:600;margin:14px 0 0"></p>' : ''); },
+    check: () => { const n = num('wb'), c = change(); if (!$('wb').value.trim() || Number.isNaN(n)) return 'Écrivez un nombre, ou 0.'; const [a, b] = E.compute(D).commute.rows, room = (c === 'start' ? b : a).span / 7; if (c === 'before' && n > D.weeksOff) return `Vous avez dit ${pl(D.weeksOff, 'semaine')} en tout.`; if (n > room + 1) return `Il n’y a que ${pl(Math.round(room), 'semaine')} sur cette période.`; if (c === 'before') D.weeksBefore = n; else D.weeksOff = n; } },
+  'avant-vehicule': { t: () => 'Et avant, vous rouliez avec quoi ?', s: () => `Jusqu’en ${MONTHS[+cur().from.slice(5, 7) - 2] || 'janvier'}.`, html: () => `<div class="opts">${kindOpts(veh(before()), U.ok['avant-vehicule'])}</div>`, pick: (d) => { const v = veh(before()); if (!setKind(v, d.kind)) delete U.ok['avant-puissance']; v.name += ' d’avant'; done('avant-vehicule'); }, auto: true },
+  'avant-puissance': { t: () => 'Et sa case P.6 ?', s: 'La puissance fiscale de votre ancien véhicule, sur sa carte grise ou un ancien contrat d’assurance.', html: () => power(before).html, pick: (d) => { setPower(veh(before()), d.cv); done('avant-puissance'); }, auto: true },
+  'avant-trajet': { t: () => 'Et avant, quel était votre trajet ?', s: 'L’aller seulement, et les jours où vous faisiez la route.', html: () => dial('km', U.ok['avant-trajet'] ? val(before().km) : '', 'km à l’aller', 'decimal') + slider(U.ok['avant-trajet'] ? before().km : 0) + `<p class="lab" style="margin:20px 0 8px">Jours de route</p>${before().perWeek !== null ? `<div class="f"><label for="bper">Jours par semaine, en moyenne</label><input id="bper" type="text" inputmode="decimal" autocomplete="off" value="${U.ok['avant-trajet'] ? val(before().perWeek) : ''}"></div>` : weekRow(before()) + (cur().perWeek === null ? `<button type="button" class="link" id="sameDays">Les mêmes qu’aujourd’hui : ${listed(week(cur()).map((d) => DAYS[d]))}</button>` : '')}<label class="chk" id="far" style="margin-top:12px"><input type="checkbox" id="farOk" ${before().special ? 'checked' : ''}><span>Plus de 40 km pour une raison de travail, de famille ou de santé</span></label>`,
+    check: () => { const n = num('km'); if (!n || n > 1000) return 'Écrivez la distance de l’aller, en kilomètres.'; if (n > 120) { const q = query('b' + n, `${km(n)} à l’aller, soit ${km(2 * n)} par jour de travail. C’est bien ça ?`, 'Oui, c’est bien ça'); if (q) return q; } const p = before(); if (p.perWeek === null && !week(p).length) return 'Touchez les jours où vous faisiez la route.'; if (p.perWeek !== null) { const k = num('bper'); if (!k || k > 7) return 'Indiquez un nombre de jours, de 1 à 7.'; p.perWeek = k; } p.km = n; p.special = n > 40 && $('farOk').checked; p.reason = p.special ? 'Emploi, famille ou santé' : ''; } },
+};
+/** The year may have had two employers: any change other than the vehicle alone. */
+const jobs = () => { const c = change(); return !!c && !(c === 'before' && !U.otherWay); };
+const picks = () => { const c = change(); return U.pick || { car: !!before() && before().vehicleId !== cur().vehicleId, way: !!before() && !!U.otherWay, start: c === 'start', stop: c === 'stop' }; };
+const month0 = () => { const c = change(); return U.when || (c && c !== 'many' ? +D.periods[1].from.slice(5, 7) : 0); };
+function dropChange() { D.weeksBefore = null; U.pick = null; const p = cur(); D.periods = [{ ...p, from: D.year + '-01-01' }]; D.vehicles = D.vehicles.filter((v) => v.id === p.vehicleId || D.trips.some((t) => t.vehicleId === v.id)); delete U.otherWay; for (const k of ['changement-mois', 'avant-vehicule', 'avant-puissance', 'avant-trajet', 'avant-semaines']) delete U.ok[k]; }
+function setChange(h, m) {
+  const old = before() && { ...before() }, oldV = old && { ...veh(before()) }, keep = { ...U.ok }, p = { ...cur() }, on = D.year + '-' + String(m).padStart(2, '0') + '-01', jan = D.year + '-01-01';
+  dropChange();
+  if (h.start || h.stop) { const none = { ...p, id: 'px', km: 0, days: [], remote: [], perWeek: null, special: false, reason: '' }; D.periods = h.start ? [{ ...none, from: jan }, { ...p, from: on }] : [{ ...p, from: jan }, { ...none, from: on }]; return; }
+  const b = { ...p, ...(h.way && U.otherWay !== false && old ? old : {}), id: 'pb', from: jan, vehicleId: p.vehicleId };
+  if (h.way && !keep['avant-trajet'] && b.perWeek === null) Object.assign(b, { days: [], remote: [] });
+  if (h.car) { D.vehicles.push(old && old.vehicleId !== p.vehicleId ? oldV : { id: 'vb', name: 'Ma voiture d’avant', type: 'car', cv: 5, electric: false }); b.vehicleId = D.vehicles[D.vehicles.length - 1].id; if (old && old.vehicleId !== p.vehicleId) for (const k of ['avant-vehicule', 'avant-puissance']) if (keep[k]) U.ok[k] = 1; }
+  if (h.way) { U.otherWay = true; if (keep['avant-trajet']) U.ok['avant-trajet'] = 1; }
+  D.periods = [b, { ...p, from: on }];
+}
+
+// ---- The answer
+const RETURN = () => `au printemps ${D.year + 1}`;
+function unknown() { // when the power is not known: the lowest and highest possible answers
+  const v = D.vehicles.find((x) => x.cvUnknown); if (!v) return null;
+  const list = v.type === 'car' ? [3, 4, 5, 6, 7].map((cv) => ({ cv })) : [...(kindOf(v) === 'scoot' ? [{ type: 'moped', cv: 1 }] : []), { type: 'moto', cv: 1 }, { type: 'moto', cv: 3 }, { type: 'moto', cv: 6 }];
+  const a = E.alternatives(D, v.id, list), win = a.find((x) => x.wins);
+  return { v, low: a[0], high: a[a.length - 1], from: win && cvName({ ...v, ...win.patch }), step: v.id === veh().id ? 'puissance' : 'avant-puissance' };
+}
+const whole = (n) => nf(Math.abs(n)) + '\u00a0€';
+/** The difference, worked out on the rounded figures the person can see, so that it can be checked by hand. */
+const edge = () => Math.abs(R.overPay ? R.gain : Math.round(R.real) - Math.round(R.flat) - (paid() ? Math.round(R.refund) : 0));
+function verdict() {
+  const u = unknown(), t = R.tax || { low: 0, high: 0, saved: 0, flat: 0 }, extra = eur(edge()), unit = 'd’impôt en moins';
+  const v = (x) => ({ ...x, u, sum: x.unit ? [x.pre, x.big].filter(Boolean).join(' ').replace(/^./, (c) => c.toLowerCase()) + ' ' + x.unit : '' });
+  // From take-home pay, the real figure can be 15 % lower or 20 % higher: say so when it decides, show the range when it does not.
+  const wide = U.per === 'net' && R.tax ? E.payRange(D) : null, win = (x) => x.winner === 'real' && x.tax.high > 0;
+  const lost = R.credit ? ` Vous garderez aussi le crédit d’impôt de votre cotisation syndicale, ${whole(R.credit)}.` : '';
+  const none = { h: 'Gardez les 10 %', big: '0 €', unit: 'à gagner avec les frais réels' };
+  if (wide && [R, ...wide].some(win) && (!win(R) || wide.some((x) => x.gain <= 0 || x.tax.low < 0))) return v({ h: 'Il manque un chiffre', p: 'Tout dépend de votre <b>net imposable</b> exact. Ce que vous recevez en banque ne suffit pas à trancher. Il est sur votre bulletin de décembre, à la ligne « cumul net imposable ».', act: ['Donner mon net imposable', 'salaire'] });
+  if (R.tax?.flat === 0 && !(R.tax.real > 0)) return v({ ...none, zero: true, p: 'D’après vos réponses, <b>vous n’avez pas d’impôt sur le revenu à payer</b>. Vos frais réels ne peuvent donc pas le baisser.' + lost + ' Si vous touchez une aide au logement, demandez à la CAF si vos frais réels peuvent la changer.' });
+  if (u && !u.low.wins && u.high.wins) return v({ h: 'Il manque un chiffre', p: `Les frais réels gagnent à partir de <b>${u.from}</b>. En dessous, gardez les 10 %. Ce chiffre est en P.6 sur la carte grise. Le dessin compte le minimum.`, act: ['Donner le chiffre P.6', u.step] });
+  if (R.gain > 0 && R.credit && t.high <= 0) return v({ ...none, p: `<b>Vos frais dépassent les 10 %, mais vous perdriez le crédit d’impôt de votre cotisation syndicale</b>, ${whole(R.credit)}. ${t.high < 0 ? `Au total, vous paieriez environ ${whole(t.high)} de plus.` : 'Au total, vous n’y gagnez rien.'}` });
+  if (R.gain > 0 && t.high <= 0) return v({ ...none, zero: true, p: '<b>Vos frais dépassent les 10 %, mais trop peu pour changer votre impôt.</b> Gardez les 10 %, c’est plus simple.' });
+  const all = wide ? [R, ...wide].map((x) => x.tax) : [t], low = Math.max(0, Math.min(...all.map((x) => x.low))), high = Math.max(...all.map((x) => x.high)), span = low !== high;
+  if (R.gain > 0) return v({ h: 'Prenez les frais réels', pre: span ? 'Entre' : u ? 'Au moins' : 'Environ', big: span ? `${nf(low)} et ${whole(high)}` : whole(high), unit, p: `${t.range ? 'Cela dépend du revenu de l’autre personne. ' : span ? 'Avec votre net imposable, le résultat sera plus précis. ' : ''}Vous enlevez ${extra} de plus de votre salaire avant le calcul de l’impôt.`, act: ['Voir quoi déclarer', 'declarer'] });
+  const more = -(t.range ? t.low : t.saved);
+  if (R.gain < 0) return v({ ...none, p: `<b>Les 10 % automatiques couvrent déjà plus que vos frais</b>${u ? ', quelle que soit la case P.6' : ''}. ${more > 0 ? `Avec les frais réels, vous paieriez ${t.range ? 'jusqu’à' : 'environ'} <b>${whole(more)} d’impôt de plus</b>.` : 'Il n’y a rien à écrire dans la déclaration.'}${lost}` });
+  return v({ ...none, p: 'Les frais réels et les 10 % automatiques donnent le même montant. Gardez les 10 %, c’est plus simple.' });
+}
+const row = (label, attr, small = '') => `<li><button type="button" class="row" ${attr}><span>${label}${small ? `<small>${small}</small>` : ''}</span>${ic('chev')}</button></li>`;
+function answers() {
+  const p = cur(), v = veh(), c = change(), o = [];
+  o.push(['trajet', `Je vais au travail ${KINDS[kindOf(v)][1]}.`]);
+  o.push(['distance', `Je fais ${km(p.km)} pour y aller.`, p.km > 40 && !p.special ? '40 km sont comptés' : '']);
+  if (p.km > 40) o.push(['raison', p.special ? `J’habite loin pour une raison précise : ${p.reason.split(' (')[0].toLowerCase()}.` : 'J’habite loin par choix.']);
+  o.push(['jours', p.perWeek !== null ? `Je fais la route ${pl(p.perWeek, 'jour')} par semaine en moyenne.` : `Je fais la route le ${listed(week(p).map((d) => DAYS[d]))}.`]);
+  o.push(['semaines', D.weeksOff ? `J’ai passé ${pl(D.weeksOff, 'semaine')} sans faire la route.` : D.leave.length ? 'Mes absences sont notées dans le calendrier.' : 'Je n’ai pas eu de semaine sans route.']);
+  o.push(['puissance', v.cvUnknown ? 'Je ne connais pas la puissance fiscale.' : v.type === 'moped' ? 'Mon scooter fait 50 cm³ ou moins.' : `Case P.6 de la carte grise : ${cvName(v)}.`, v.cvUnknown ? `Le minimum est compté : ${cvName(v)}` : '']);
+  o.push(['salaire', `Je gagne ${eur(D.salary)} net imposable par an.`, U.per === 'month' ? 'Calculé sur 12 mois' : U.per === 'net' ? 'Estimé avec ce que vous recevez' : '']);
+  o.push(['revenus', D.benefits || D.apprentice ? 'J’ai aussi touché autre chose.' : 'Pas de chômage, d’indemnités ni d’apprentissage.']);
+  if (D.benefits) o.push(['chomage', `J’ai reçu ${eur(D.benefits)} de chômage ou d’indemnités.`]); if (D.apprentice) o.push(['apprenti', `J’ai gagné ${eur(D.apprentice)} comme apprenti.`, `${eur(R.exempt)} ne sont pas imposables`]);
+  const h = D.household; if (h) o.push(['foyer', `Déclaration ${h.couple ? 'à deux' : 'pour moi seulement'}${h.children ? `, ${pl(h.children, 'enfant')}` : ''}${h.couple ? (h.partner === null ? ', revenu de l’autre personne inconnu' : `, l’autre personne gagne ${eur(h.partner)}`) : h.children && !h.lone ? ', en couple' : ''}.`]);
+  if (U.extras.includes('frais')) o.push(['frais', `J’ai ${eur2(R.costTotal)} de péages, parking ou autres frais.`]);
+  if (U.extras.includes('repas')) o.push(['repas', D.meals.mode === 'none' ? 'Mes déjeuners ne se déduisent pas.' : `Mes déjeuners comptent pour ${eur2(R.meals.amount)}.`, D.meals.mode === 'none' ? '' : `${pl(R.meals.count, 'déjeuner')}${D.meals.mode === 'flat' ? '' : ` à ${eur2(D.meals.price)}`}`]);
+  if (U.extras.includes('deplacements')) o.push(['deplacements', `J’ai fait ${km(D.trips.reduce((s, t) => s + t.km, 0))} de déplacements professionnels.`]);
+  if (U.extras.includes('remboursements')) o.push(['remboursements', `Mon employeur m’a versé ${eur2(D.refunds.amount)}.`]);
+  if (D.carpool) o.push(['covoiturage', `Mes passagers m’ont versé ${eur(D.carpool)}.`]); if (D.dues) o.push(['syndicat', `J’ai payé ${eur(D.dues)} de cotisation syndicale.`]);
+  if (c) o.push(['changement', { many: 'Ma situation a changé plusieurs fois.', start: `J’ai commencé à travailler en ${MONTHS[+cur().from.slice(5, 7) - 1]}.`, stop: `J’ai arrêté de travailler en ${MONTHS[+D.periods[1].from.slice(5, 7) - 1]}.`, before: `Ma situation a changé en ${MONTHS[+cur().from.slice(5, 7) - 1]}.` }[c]]);
+  if (before() && before().vehicleId !== p.vehicleId) o.push(['avant-vehicule', `Avant, je roulais ${KINDS[kindOf(veh(before()))][1]}.`], ['avant-puissance', veh(before()).cvUnknown ? 'Je ne connais pas sa puissance fiscale.' : `Sa case P.6 : ${cvName(veh(before()))}.`]);
+  if (before() && U.otherWay) o.push(['avant-trajet', `Avant, je faisais ${km(before().km)}${before().perWeek === null ? `, le ${listed(week(before()).map((d) => DAYS[d]))}` : `, ${pl(before().perWeek, 'jour')} par semaine en moyenne`}.`]);
+  if (c && D.weeksOff && c === 'before') o.push(['avant-semaines', D.weeksBefore === null ? 'Mes semaines sans route sont réparties sur l’année.' : `${pl(D.weeksBefore, 'semaine')} sans route avant ce changement, ${pl(D.weeksOff - D.weeksBefore, 'semaine')} depuis.`]);
+  return o;
+}
+const later = (open) => (!R.provisional ? '' : !open && (R.gain <= 0 || R.tax?.high <= 0) ? `<b>Rien à faire pour l’instant.</b> Les tarifs ${D.year} sont provisoires. Refaites ce calcul ${RETURN()}, avant de déclarer : vos réponses seront encore là.` : `<b>Tarifs ${D.year} provisoires.</b> ${R.taxYear === D.year ? `Le barème de l’impôt est le bon. Pour les kilomètres, on utilise celui de ${R.ratesYear}.` : `On utilise ceux de ${R.ratesYear}, pour les kilomètres et pour l’impôt.`} Revenez ${RETURN()}, avant de déclarer.`);
+const legal = () => '<p class="legal"><b>C’est une estimation.</b> Elle ne compte ni vos autres crédits d’impôt, ni vos autres revenus. En outre-mer, l’impôt est plus bas, et l’économie aussi. Cette application n’est pas un service officiel : le fisc reste seul juge.</p>';
+const paid = () => R.refund && !D.refunds.taxedWithFlat; // the refund joins the pay only with frais réels
+const refundLine = () => `Les ${eur2(R.refund)} de votre employeur s’ajoutent à votre salaire : l’avantage réel est de ${eur(edge())}.`;
+const lunches = () => { const m = R.meals; return D.meals.count > R.tripDays && U.lunch !== `${m.count}/${R.tripDays}` ? `<div class="card" style="margin-top:14px"><p><b>${pl(m.count, 'déjeuner')} pour ${pl(R.tripDays, 'jour')} de route.</b> C’est plus d’un par jour de travail sur place.</p><button type="button" class="link" data-edit="prix">Vérifier mes déjeuners</button></div>` : ''; };
+const minimum = () => { const u = unknown(); return u ? `<div class="card"><p><b>Case P.6 inconnue : ce montant est un minimum.</b> Avec le vrai chiffre, vous pourrez déclarer autant ou plus.</p><button type="button" class="link" data-edit="${u.step}">Donner le chiffre P.6</button></div>` : ''; };
+
+const P = {
+  debut: { bare: true, html: () => `<div class="start"><div class="sky">${scene()}</div><div class="col">${undo ? '<div class="card" role="status" style="display:flex;align-items:center;gap:12px;padding:6px 8px 6px 16px;margin-bottom:4px"><span style="flex:1">Réponses effacées.</span><button type="button" class="copy" id="undo">Annuler</button></div>' : ''}<h1 tabindex="-1">Vos trajets peuvent baisser vos impôts</h1><p class="sub" style="margin-bottom:18px">Le fisc enlève d’office 10 % de votre salaire pour vos frais de travail. Si vous dépensez plus, vous pouvez déclarer vos « frais réels » à la place. Vérifions en une minute.</p><button type="button" class="go" id="begin">${Object.keys(U.ok).length ? 'Reprendre' : 'Commencer'}</button><p class="small" style="margin:14px 0 0">Vos réponses restent sur cet appareil. Résultat estimé, application non officielle.${$('mentions') ? ' <a href="mentions.html" style="color:inherit">Mentions légales et confidentialité</a>' : ''}</p>${Object.keys(U.ok).length ? '' : '<button type="button" class="link small" data-go="sauvegarde" style="margin-bottom:-14px">J’ai déjà une sauvegarde</button>'}</div></div>` },
+  autre: { t: () => 'Cette application ne peut pas vous aider', html: () => `<p>Elle calcule seulement les kilomètres faits avec votre propre voiture, moto ou scooter. Une voiture payée par l’entreprise ne compte pas.</p><p><b>On vous prête une voiture ?</b> Le tarif par kilomètre est prévu pour votre véhicule ou celui de votre foyer fiscal. Pour celui d’un parent ou d’un concubin, il faut pouvoir prouver que vous en payez les frais : demandez d’abord au service des impôts.</p><p>En transports en commun, les frais réels existent aussi, mais ce sont vos billets et abonnements qui comptent. Pour la plupart des gens, les 10 % automatiques suffisent alors, sans rien faire.</p><p><a href="https://www.impots.gouv.fr/particulier/frais-de-transport" style="color:inherit">Les règles sur impots.gouv.fr</a></p>`, foot: 'Choisir un autre moyen', act: () => back() },
+  resultat: { html: () => {
+    const v = verdict(), tax0 = R.tax?.flat || 0, m = v.zero ? Math.max(tax0, 1) : Math.max(R.real, R.flat, 1), lane = (l, n, w) => `<div class="lane${w ? ' w' : ''}" style="--w:${(Math.max(0, n) / m).toFixed(3)}"><p><span>${l}</span><b>${eur(n)}</b></p><div class="r"></div></div>`, f = U.diff;
+    // The before and after sit right under the sentence that was changed, or on top when the edit began elsewhere.
+    const list = answers(), at = !f || !U.place ? '' : ['annee', 'calendrier', 'plus'].includes(U.place) || list.some(([k]) => k === U.place) ? U.place : 'plus';
+    const news = f ? `<b>${f.rows.length ? 'C’est modifié' : 'Résultat mis à jour'}</b><ul>${f.rows.map(([a, b]) => `<li><s>${a}</s><span>${b}</span></li>`).join('')}</ul><p>${f.line}</p>` : '', here = (k) => (at === k ? `<li class="changed here" id="here" role="status">${news}</li>` : '');
+    return `${f && !at ? `<div class="changed" role="status"><div class="col">${news}</div></div>` : ''}<div class="verdict"><div class="col"><h1 tabindex="-1">${v.h}</h1>${v.big ? `<p class="diff${v.big.length > 9 ? ' long' : ''}">${v.pre ? `<small>${v.pre}</small>` : ''}${v.big}${v.unit ? `<small>${v.unit}</small>` : ''}</p>` : ''}<p class="tag">Estimation${R.provisional ? `, tarifs ${D.year} provisoires` : ''}</p><p>${v.p}</p>${v.zero ? `<div role="img" aria-label="Votre impôt : ${whole(tax0)} dans les deux cas."><p class="cap">Votre impôt, dans les deux cas</p>${lane('Frais réels', tax0)}${lane('Les 10 %', tax0)}</div>` : `<div role="img" aria-label="Déduit de votre salaire. Frais réels : ${eur(R.real)}. Les 10 % : ${eur(R.flat)}."><p class="cap">Déduit de votre salaire</p>${lane('Frais réels', R.real, R.winner === 'real')}${lane('Les 10 %', R.flat, R.winner !== 'real')}</div>`}${paid() && !v.zero ? `<p style="font-size:16px;margin:10px 0 0">${refundLine()}</p>` : ''}${R.overPay ? '<p style="font-size:16px;margin:10px 0 0"><b>Vos frais dépassent votre salaire.</b> Vérifiez vos réponses.</p>' : ''}${v.act ? `<button type="button" class="go dark" ${v.act[1] === 'declarer' ? 'data-go="declarer"' : `data-edit="${v.act[1]}"${v.act[1] === 'salaire' ? ' data-exact="1"' : ''}`}>${v.act[0]}</button>` : ''}</div></div>
+      <div class="col">${lunches()}${v.u && v.act?.[1] === 'declarer' ? `<div style="margin-top:14px">${minimum()}</div>` : ''}${R.provisional ? `<p class="card" style="margin-top:14px">${later(v.h === 'Il manque un chiffre')}</p>` : ''}
+      ${legal().replace('legal"', 'small" style="margin:14px 0 0"')}
+      <h2>Mes réponses</h2><p class="small">Touchez une phrase pour la changer.</p><ul class="rows">${list.map(([k, t, s]) => row(t, `data-edit="${k}"`, s) + here(k)).join('')}${row('Ajouter ou retirer un frais', 'data-edit="plus"', 'Péages, déjeuners, déplacements, changement')}${here('plus')}${row(`Ce sont mes revenus ${D.year}.`, 'data-go="annee"')}${here('annee')}</ul>
+      <h2>Pour aller plus loin</h2><ul class="rows">${v.zero ? row('Voir quoi déclarer quand même', 'data-go="declarer"') : ''}${row('Retirer ou ajouter des jours', 'data-go="calendrier"', `Maladie, télétravail en plus… ${pl(R.tripDays, 'jour')} de route comptés`)}${here('calendrier')}${row('Voir le calcul', 'data-go="calcul"')}${row('Le justificatif', 'data-go="document"', 'À garder si le fisc demande')}${row('Sauvegarder mes réponses', 'data-go="sauvegarde"')}</ul><button type="button" class="sec" style="margin-top:26px" data-go="effacer">Recommencer pour quelqu’un d’autre</button></div>`; } },
+  declarer: { t: () => 'Quoi déclarer', html: () => {
+    const duo = D.household?.couple, n = duo ? U.order : 1, [pay, box] = n === 2 ? ['1BJ', '1BK'] : ['1AJ', '1AK'];
+    const idle = R.gain <= 0 || R.tax?.high <= 0;
+    return `${idle ? `<p class="card"><b>Déclarer vos frais réels ne baisse pas votre impôt${R.gain < 0 ? ', au contraire' : ''}.</b> Le plus simple est de garder les 10 % : il n’y a rien à écrire.</p>` : R.provisional ? `<p class="card">${later()}</p>` : ''}${duo ? `<p class="lab" id="who2">Sur la déclaration, votre nom est écrit…</p><div class="cvs" role="group" aria-labelledby="who2" style="--n:2;margin-bottom:26px"><button type="button" class="opt who" data-order="1" aria-pressed="${n === 1}"><span>En premier<small>« Déclarant 1 »</small></span></button><button type="button" class="opt who" data-order="2" aria-pressed="${n === 2}"><span>En second<small>« Déclarant 2 »</small></span></button></div>` : ''}
+    ${n ? `<p class="small">Étapes en cours de vérification : les noms des pages et des cases seront confirmés avant l’ouverture des déclarations, au printemps 2027.</p><ol class="steps"><li><h2>Ouvrez votre déclaration</h2><p>Sur impots.gouv.fr, allez à la page « Traitements, salaires ».</p></li>
+    <li><h2>Vérifiez votre salaire</h2><p>Il est souvent déjà écrit, en case <b>${pay}</b>. ${R.exempt ? `En apprentissage, il ne doit contenir que ce qui dépasse ${eur(E.RATES[R.ratesYear].apprentice)}, soit <b>${eur(R.declare.pay)}</b>${R.provisional ? ' avec la limite de 2025, celle de 2026 n’étant pas connue' : ''}${R.refund ? ', argent de votre employeur compris' : ''}.` : R.refund ? `Ajoutez-y les <b>${eur2(R.refund)}</b> de votre employeur, sauf s’ils y sont déjà.` : 'Gardez-le s’il correspond à vos bulletins de paie, plus les indemnités d’arrêt maladie s’il y en a.'}${R.input.benefits ? ` Le chômage est à part, en case <b>${n === 2 ? '1BP' : '1AP'}</b> : laissez-le.` : ''}${jobs() ? ' <b>Deux employeurs dans l’année ? Le cumul de décembre ne compte souvent que le dernier : additionnez les deux.</b>' : ''} Ne retirez pas vos frais vous-même.</p></li>
+    <li><h2>Écrivez vos frais réels</h2>${minimum()}<div class="box"><div><small>Case ${box}, frais réels</small><b>${nf(Math.round(R.real))}</b></div><button type="button" class="copy" data-copy="${Math.round(R.real)}">Copier</button></div><p class="small">${eur2(R.real)}, arrondi à l’euro le plus proche.</p>${R.input.dues ? `<p class="warn"><b>Laissez vide la case ${n === 2 ? '7AE' : '7AC'}, cotisations syndicales.</b> Votre cotisation est déjà dans vos frais réels.</p>` : ''}</li>
+    <li><h2>Expliquez le calcul</h2><p>Mettez ce texte dans la partie « Informations » de la déclaration.</p>${unknown() ? '<p class="warn"><b>À compléter avant d’envoyer :</b> votre puissance fiscale n’est pas connue. Le texte et le montant sont provisoires.</p>' : ''}<div class="say" id="note">${esc(typo(note()))}</div><button type="button" class="sec" data-copynote>Copier ce texte</button></li>
+    <li><h2>Gardez vos preuves 3 ans</h2><ul class="keep">${proofs().map((x) => `<li>${esc(x)}</li>`).join('')}</ul><button type="button" class="sec" data-go="document">Voir le justificatif</button></li></ol>` : '<p class="small">Regardez l’ordre des noms sur votre dernière déclaration ou votre avis d’impôt. La case à remplir en dépend.</p>'}${legal()}`; } },
+  annee: { t: () => 'Quels revenus déclarez-vous ?', s: 'Les revenus d’une année se déclarent au printemps suivant.', html: () => `<div class="opts">${[2026, 2025].map((y) => opt('year', y, 'Revenus ' + y, D.year === y, y === 2026 ? 'À déclarer au printemps 2027' : 'Déclarés au printemps 2026')).join('')}</div><p class="small" style="margin-top:16px">Les jours corrigés à la main dans le calendrier seront effacés.</p>` },
+  calendrier: { t: () => (R.commute.flex ? 'Vos jours varient' : 'Quels jours étiez-vous sur la route ?'), html: () => {
+    if (R.commute.flex) return `<p>Vous faites la route ${pl(cur().perWeek || 0, 'jour')} par semaine en moyenne. Il n’y a donc pas de jour précis à corriger : ${pl(R.tripDays, 'jour')} sont comptés sur l’année.</p><p>Pour corriger jour par jour, choisissez d’abord des jours fixes.</p><button type="button" class="sec" data-edit="jours">Choisir mes jours</button>`;
+    const own = R.calendar.filter((d) => +d.date.slice(5, 7) === month + 1), c = R.commute, cls = (d) => (d.status === 'trip' ? 'trip' : d.status === 'holiday' ? 'holiday' : d.usual === 'trip' ? 'gone' : ''), lab = (d) => (d.status === 'trip' ? 'route' : d.status === 'holiday' ? d.holiday : 'pas de route');
+    const hol = own.filter((d) => d.holiday).map((d) => `${longDate(d.date)}, ${d.holiday}`);
+    return `<p>${c.target ? `<b>Vos ${pl(D.weeksOff, 'semaine')} (${pl(c.undated, 'jour')}) sont déjà retirées.</b> Touchez seulement les autres jours sans route, par exemple une maladie.` : 'Touchez un jour pour le retirer ou l’ajouter.'}</p>
+    <div class="seg" role="group" aria-label="Toucher"><button type="button" data-unit="day" aria-pressed="${unit === 'day'}">Un jour</button><button type="button" data-unit="week" aria-pressed="${unit === 'week'}">Une semaine</button></div>
+    <div class="mon"><button type="button" class="icon" data-mon="-1" aria-label="Mois précédent" ${month ? '' : 'disabled style="opacity:.25"'}>${ic('back')}</button><select id="monPick" aria-label="Mois">${MONTHS.map((m, i) => `<option value="${i}"${i === month ? ' selected' : ''}>${m} ${D.year}</option>`).join('')}</select><button type="button" class="icon" data-mon="1" aria-label="Mois suivant" ${month < 11 ? '' : 'disabled style="opacity:.25"'}>${ic('chev')}</button></div>
+    <div class="cal">${DAYS.map((d) => `<i aria-hidden="true">${d.slice(0, 3)}</i>`).join('')}${own.map((d, i) => `<button type="button" data-date="${d.date}" class="${cls(d)}" aria-pressed="${d.status === 'trip'}" aria-label="${DAYS[d.weekday]} ${longDate(d.date)}, ${lab(d)}"${i ? '' : ` style="grid-column:${d.weekday + 1}"`}>${+d.date.slice(8)}</button>`).join('')}</div>
+    <div class="key"><span style="--c:var(--sel)">Route</span><span style="--c:var(--line)">Jour retiré</span></div><p id="gone" style="margin:0 0 12px;font-weight:600">${c.removed.length ? `${pl(c.removed.length, 'jour retiré', 'jours retirés')} en plus : ${dates(c.removed)}.` : 'Aucun jour retiré en plus.'}</p>${hol.length ? `<p class="small">Férié : ${hol.join(' ; ')}.</p>` : ''}
+    <label class="chk"><input type="checkbox" id="alsace" ${D.alsace ? 'checked' : ''}>Je travaille en Alsace ou en Moselle</label><p class="small">Il y a deux jours fériés de plus.</p>${c.target ? '<p class="small">Vous préférez dater aussi vos congés ? Mettez d’abord 0 semaine dans « Mes réponses », puis retirez-les ici.</p>' : ''}`; }, foot: () => `Terminé, ${pl(R.tripDays, 'jour')} de route`, act: () => back() },
+  calcul: { t: () => 'Le calcul', html: () => {
+    const li = (a, b, s = '', c = '') => `<li class="${c}"><span>${a}${s ? `<small>${s}</small>` : ''}</span><b>${b}</b></li>`, used = R.vehicles.filter((v) => v.km), F = E.RATES[R.ratesYear].flat;
+    return `<p>Le fisc fixe un tarif par kilomètre, appelé barème. Il couvre le carburant, l’assurance, l’entretien et l’usure.</p><h2>Vos kilomètres</h2><ul class="sum">${R.commute.rows.filter((r) => r.days).map((r) => li(`${pl(r.days, 'jour')} × ${km(E.roundTripKm(r.period))}`, km(r.km), `Aller et retour${r.period.km > 40 && !r.period.special ? ', limité à 40 km par trajet' : ''}${r.undated ? `. ${pl(r.dated, 'jour')} moins ${pl(r.undated, 'jour')} sans route` : ''}`)).join('')}${R.vehicles.some((v) => v.tripKm) ? li('Déplacements professionnels', km(R.vehicles.reduce((s, v) => s + v.tripKm, 0))) : ''}</ul>
+    <h2>Vos frais réels</h2><ul class="sum">${used.map((v) => { const t = formulaText(v); return li(esc(v.vehicle.name || 'Véhicule'), eur2(v.amount), `${t.f}<br>Tarif ${t.rule}`); }).join('')}${R.costs.filter((c) => c.total).map((c) => li(COST[c.kind] + (c.label ? ' : ' + esc(c.label) : ''), eur2(c.total), c.per === 'day' ? `${eur2(c.amount)} par jour de route` : c.per === 'month' ? `${eur2(c.amount)} × ${R.workMonths} mois` : '')).join('')}${R.meals.amount ? li('Déjeuners', eur2(R.meals.amount), `${R.meals.count} × ${eur2(R.meals.each)}<br>${mealText()}`) : ''}${R.input.dues ? li('Cotisation syndicale', eur2(R.input.dues)) : ''}${R.shared ? li('Payé par vos passagers', '−\u00a0' + eur2(R.shared)) : ''}${li('Total', eur2(R.real), '', 't')}</ul>
+    <h2>La comparaison</h2><ul class="sum">${R.input.benefits || R.exempt ? li('Revenus comptés', eur2(R.payFlat), [R.exempt && `Moins ${eur(R.exempt)} d’apprentissage non imposable`, R.input.benefits && `Dont ${eur(R.input.benefits)} de chômage ou d’indemnités`].filter(Boolean).join('<br>')) : ''}${li('Les 10 % automatiques', eur2(R.flat), `Au moins ${eur(F.min)}, au plus ${eur(F.max)}`)}${R.refund ? li('Argent de l’employeur', eur2(R.refund), R.input.refunds.taxedWithFlat ? 'Ajouté au salaire dans les deux cas' : 'Ajouté au salaire avec les frais réels') : ''}${li(R.gain >= 0 ? 'Avantage des frais réels' : 'Avantage des 10 %', eur2(Math.abs(R.gain)), '', 't')}</ul>
+    ${taxLines(li)}<p class="legal">Les montants à déclarer sont arrondis à l’euro le plus proche, 50 centimes comptent pour un euro (<a href="https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000051219510">article 1657 du code des impôts</a>). Tarifs ${ratesLabel()}.${R.provisional ? ` Ceux des revenus ${D.year} sont attendus avant les déclarations, ${RETURN()}.` : ''} Sources : <a href="https://www.service-public.gouv.fr/particuliers/actualites/A14686">barème</a>, <a href="https://www.impots.gouv.fr/particulier/questions/comment-puis-je-beneficier-de-la-deduction-forfaitaire-de-10">10 %</a>, <a href="https://www.impots.gouv.fr/particulier/frais-de-transport">transport</a>, <a href="https://www.impots.gouv.fr/particulier/frais-de-repas">repas</a>, <a href="https://www.service-public.gouv.fr/particuliers/vosdroits/F1989">frais réels</a>.</p>${legal()}`; } },
+  document: { t: () => 'Votre justificatif', s: () => (saver ? 'Prêt à imprimer. À garder 3 ans avec vos tickets.' : 'Copiez-le dans un document pour l’imprimer. À garder 3 ans avec vos tickets.'), html: () => `<div class="f"><label for="who">Votre nom, si vous voulez l’afficher</label><input id="who" autocomplete="name" value="${esc(D.name)}" maxlength="100"></div>${saver ? '<button type="button" class="go" data-save="doc" style="margin-bottom:10px">Enregistrer le justificatif</button>' : ''}<button type="button" class="${saver ? 'sec' : 'go'}" ${saver ? '' : 'style="margin-bottom:10px"'} data-copydoc>Copier le texte</button>${R.allDated && saver ? '<button type="button" class="sec" data-save="csv">Télécharger la liste des trajets (tableur)</button>' : ''}<p id="fileMsg" class="small" role="status"></p>${R.allDated ? '' : `<p class="card">${R.commute.flex ? 'Vos jours varient : gardez une preuve de vos jours de présence.' : `Vos ${pl(D.weeksOff, 'semaine')} sans route n’ont pas de dates ici. Gardez aussi vos demandes de congés.`}</p>`}<div class="paper" id="paper" tabindex="0" aria-label="Aperçu du justificatif">${docHtml()}</div>` },
+  sauvegarde: { t: () => 'Sauvegarde', s: () => (saver ? 'Vos réponses sont gardées dans ce navigateur. Un fichier permet de les retrouver ailleurs.' : 'Vos réponses sont gardées dans ce navigateur. Copiez-les dans une note pour les retrouver ailleurs.'), html: () => `${saver ? '<button type="button" class="go" data-save="json" style="margin-bottom:10px">Télécharger mes réponses</button>' : ''}<button type="button" class="sec" id="copyJson">Copier mes réponses</button><p id="fileMsg" class="small" role="status"></p><h2>Reprendre une sauvegarde</h2><div style="position:relative"><input type="file" class="vh" id="file" accept=".json,application/json"><label for="file" class="sec pickfile">Choisir un fichier de sauvegarde</label></div><div class="f"><label for="paste">Si vous avez copié vos réponses, collez-les ici</label><textarea id="paste" rows="3"></textarea></div><button type="button" class="sec" id="restore">Reprendre</button>${Object.keys(U.ok).length ? '<h2>Tout effacer</h2><button type="button" class="sec" data-go="effacer">Effacer mes réponses…</button>' : ''}` },
+  effacer: { t: () => 'Effacer vos réponses et recommencer ?', s: () => `Un seul calcul tient dans cette page. Pour garder le vôtre, revenez en arrière et ${U.via.effacer === 'sauvegarde' ? 'copiez-le' : 'touchez « Sauvegarder mes réponses »'}.`, html: () => `<button type="button" class="sec" id="wipe" style="color:var(--red);border-color:var(--red)">Oui, tout effacer</button><p class="small">Vous pourrez encore annuler juste après.</p>`, foot: 'Garder mes réponses', act: () => back() },
+};
+const taxLines = (li) => { const t = R.tax; if (!t) return ''; const src = `<p class="small">Impôt avant les autres crédits, avec le <a style="color:inherit" href="https://www.service-public.gouv.fr/particuliers/vosdroits/F1419">barème officiel</a>${R.taxYear === 2026 ? ' (montants de la loi de finances pour 2027)' : ''}, la <a style="color:inherit" href="https://www.service-public.gouv.fr/particuliers/vosdroits/F34328">réduction pour petits revenus</a> et le <a style="color:inherit" href="https://bofip.impots.gouv.fr/bofip/2494-PGP.html/identifiant=BOI-IR-LIQ-20-20-20-20260407">plafond lié aux enfants</a>. Garde alternée, handicap et outre-mer ne sont pas pris en compte.</p>`;
+  return `<h2>Votre impôt, estimé</h2><ul class="sum">${li('Nombre de parts', nf(t.parts, 1))}${t.range || t.flat === null ? li('Différence d’impôt', `${nf(t.low)} à ${whole(t.high)}`, 'Pour un revenu de l’autre personne entre 0 et 100 000 €', 't') : li('Avec les 10 %', whole(t.flat)) + (R.credit ? li('Crédit d’impôt syndical', '−\u00a0' + whole(R.credit), 'Seulement avec les 10 %') : '') + li('Avec les frais réels', whole(t.real)) + li(t.saved >= 0 ? 'Impôt en moins' : 'Impôt en plus', whole(t.saved), '', 't')}</ul>${src}`; };
+const formulaText = (v) => { const lim = v.to === Infinity ? `plus de ${nf(v.from)} km` : v.from ? `de ${nf(v.from + 1)} à ${nf(v.to)} km` : `jusqu’à ${nf(v.to)} km`; return { f: `${nf(v.km, 1)} km × ${nf(v.rate, 3, 3)}` + (v.fixed ? ` + ${nf(v.fixed)}` : ''), rule: `${v.vehicle.cvUnknown ? `puissance fiscale à compléter, tarif le plus bas supposé : ${cvName(v.vehicle)}` : cvName(v.vehicle)}${v.vehicle.electric ? ', électrique' : ''}, ${lim} par an` }; };
+const ratesLabel = () => `des revenus ${R.ratesYear}, publiés en ${R.ratesYear + 1}`;
+
+/** The short text for the return itself: every line of the calculation, nothing more. */
+function note() {
+  const l = [`Frais réels ${D.year} : ${eur2(R.real)}.`];
+  for (const r of R.commute.rows.filter((x) => x.days)) l.push(`Domicile-travail : ${pl(r.days, 'jour')} × ${km(E.roundTripKm(r.period))} aller-retour = ${km(r.km)}.${r.period.km > 40 ? (r.period.special ? ` Plus de 40 km. Raison : ${r.period.reason || 'à préciser'}.` : ' Limité à 40 km par trajet.') : ''}`);
+  if (D.trips.length) l.push(`Déplacements professionnels : ${km(D.trips.reduce((s, t) => s + t.km, 0))}.`);
+  for (const v of R.vehicles.filter((x) => x.km)) l.push(`${v.vehicle.name || 'Véhicule'}, ${v.vehicle.cvUnknown ? `puissance fiscale À COMPLÉTER (calcul provisoire au tarif le plus bas, ${cvName(v.vehicle)})` : cvName(v.vehicle)}${v.vehicle.electric ? ', électrique' : ''} : ${formulaText(v).f} = ${eur2(v.amount)}.`);
+  for (const c of R.costs.filter((x) => x.total)) l.push(`${COST[c.kind]}${c.label ? ' : ' + c.label : ''} : ${eur2(c.total)}.`);
+  if (R.meals.amount) l.push(`Déjeuners : ${R.meals.count} × ${eur2(R.meals.each)} = ${eur2(R.meals.amount)} (${mealText()}).`);
+  if (R.input.dues) l.push(`Cotisation syndicale : ${eur2(R.input.dues)}.`);
+  if (R.shared) l.push(`Participation des passagers (covoiturage), déduite : ${eur2(R.shared)}.`);
+  if (R.refund) l.push(`Remboursements de l’employeur ajoutés au salaire : ${eur2(R.refund)}.`);
+  return l.join('\n');
+}
+/** What to keep, for what was actually claimed and nothing else. */
+function proofs() {
+  const l = [], my = (v) => (v.name || 'du véhicule').replace(/^M(a|on) /, 'de votre '), used = R.vehicles.filter((v) => v.km), kinds = (k) => R.costs.filter((c) => c.total && c.kind === k), m = R.input.meals;
+  if (used.length) l.push(`Carte grise ${listed(used.map((v) => my(v.vehicle)))}`, 'Factures d’entretien, contrôle technique ou assurance montrant le kilométrage', 'Justificatif de domicile et attestation de l’employeur : lieu et jours de travail sur place');
+  if (R.commute.rows.some((r) => r.days && r.period.special && r.period.km > 40)) l.push('Preuve de la raison des plus de 40 km : mutation, contrat, emploi du conjoint, certificat');
+  if (D.weeksOff || R.commute.removed.length) l.push('Bulletins de paie ou demandes de congés montrant vos absences');
+  if (R.input.periods.length > 1) l.push('Contrats, bail ou certificat de cession montrant la date du changement');
+  if (kinds('toll').length) l.push('Tickets ou relevés de péage');
+  if (kinds('parking').length) l.push('Tickets, factures ou abonnement de parking');
+  if (kinds('interest').length) l.push('Contrat de prêt du véhicule et tableau des intérêts');
+  for (const c of kinds('other')) l.push(`Facture : ${c.label || 'autre frais professionnel'}`);
+  if (R.meals.amount) { l.push(m.mode === 'flat' ? 'Attestation de l’employeur : pas de cantine sur place' : m.canteen ? 'Relevés ou factures de la cantine' : 'Tickets de tous vos déjeuners'); if (m.employer) l.push('Relevé de vos titres-restaurant'); }
+  if (D.trips.length) l.push('Convocations, ordres de mission ou messages pour chaque déplacement professionnel');
+  if (R.input.dues) l.push('Reçu de votre syndicat');
+  if (R.shared) l.push('Relevé des sommes versées par vos passagers');
+  if (R.refund) l.push('Relevé des sommes versées par votre employeur');
+  return l;
+}
+/** How one lunch is worked out: what was paid, less a meal at home, less the employer's part. */
+function mealText() {
+  const m = R.input.meals, less = m.employer ? ` moins ${eur2(m.employer)} payés par l’employeur` : '';
+  return m.mode === 'flat' ? `${eur2(R.homeMeal)} par repas, montant fixé par le fisc${less && ',' + less}` : `${eur2(m.price)} payés, moins ${eur2(R.homeMeal)} pour la valeur d’un repas à la maison${less && ',' + less}`;
+}
+// ---- The supporting document, once as blocks, then as HTML or plain text.
+function docBlocks() {
+  const i = R.input, b = [['h1', 'Justificatif de frais réels'], ['p', `Revenus ${i.year}${i.name ? ', ' + i.name : ''}`]], nv = (id) => (i.vehicles.find((v) => v.id === id).name || 'le véhicule').replace(/^M(a|on) /, 'm$1 ');
+  b.push(['h2', 'Résultat'], ['t', [['Total des frais réels', eur2(R.real)], ...(i.dues ? [['Dont cotisation syndicale', eur2(i.dues)]] : []), ...(R.shared ? [['Participation des passagers, déjà retirée', eur2(R.shared)]] : []), ...(R.refund ? [['Remboursements de l’employeur, à ajouter au salaire', eur2(R.refund)]] : []), ['Pour comparaison, déduction de 10 %', eur2(R.flat)]]], ['h2', 'Véhicule et formule']);
+  for (const v of R.vehicles.filter((x) => x.km)) { const t = formulaText(v); b.push(['p', `${v.vehicle.name || 'Véhicule'} (${t.rule}) : ${t.f} = ${eur2(v.amount)}.${v.vehicle.cvUnknown ? ' Ce montant est un minimum.' : ''}`]); }
+  b.push(['p', `Barème kilométrique ${ratesLabel()}.${R.provisional ? ` Provisoire : celui des revenus ${i.year} n’est pas encore publié.` : ''}`], ['h2', 'Trajets domicile-travail']);
+  R.commute.rows.filter((r) => r.period.km && r.week).forEach((r) => { const p = r.period; b.push(['p', `${i.periods.length > 1 ? 'À partir du ' + longDate(p.from) + ' : ' : ''}${km(p.km)} aller, ${km(E.roundTripKm(p))} comptés par jour pour un aller-retour, avec ${nv(p.vehicleId)}. ${pl(r.days, 'jour')}${p.perWeek !== null ? `, à raison de ${pl(p.perWeek, 'jour')} par semaine en moyenne` : `, le ${listed(week(p).map((d) => DAYS[d]))}`}.${p.km > 40 ? (p.special ? ` Distance retenue en entier. Raison : ${p.reason || 'à préciser'}.` : ' Distance limitée à 40 km aller.') : ''}`]); });
+  if (R.commute.removed.length) b.push(['p', `Autres jours sans route, retirés un par un : ${dates(R.commute.removed)}.`]);
+  if (!R.commute.flex) b.push(['t', [['Mois', 'Jours', 'Km'], ...R.months.map((m) => [MONTHS[m.month - 1], String(m.trip), nf(m.km, 1)]), ...(R.commute.undated ? [[`À retirer : ${pl(i.weeksOff, 'semaine')} sans route, dates non précisées`, '−' + R.commute.undated, '−' + nf(R.months.reduce((s, m) => s + m.km, 0) - R.commute.rows.reduce((s, r) => s + r.km, 0), 1)]] : []), ['Total', String(R.tripDays), nf(R.commute.rows.reduce((s, r) => s + r.km, 0), 1)]], true]);
+  if (i.trips.length) b.push(['h2', 'Déplacements professionnels'], ['t', [['Date', 'Motif et lieu', 'Km'], ...i.trips.map((t) => [t.id === 'total' ? 'Année' : longDate(t.date), t.id === 'total' ? 'Total, détail à joindre' : t.label || 'à préciser', nf(t.km, 1)])], true]);
+  if (R.costTotal) b.push(['h2', 'Autres frais, sur factures'], ['t', R.costs.filter((c) => c.total).map((c) => [COST[c.kind] + (c.label ? ' : ' + c.label : '') + (c.per === 'day' ? `, ${eur2(c.amount)} par jour` : c.per === 'month' ? `, ${eur2(c.amount)} par mois` : ''), eur2(c.total)])]);
+  if (R.meals.amount) b.push(['h2', 'Repas'], ['p', `Par repas : ${mealText()}, soit ${eur2(R.meals.each)}.`], ['p', `${R.meals.count} repas × ${eur2(R.meals.each)} = ${eur2(R.meals.amount)}.`]);
+  b.push(['h2', 'Pièces à conserver 3 ans'], ['ul', proofs()], ['p', 'Estimation préparée par le contribuable. Ce document n’est pas officiel et ne garantit pas l’accord de l’administration fiscale.']);
+  return b.map(([k, v, h]) => [k, typeof v === 'string' ? typo(v) : k === 'ul' ? v.map(typo) : v, h]);
+}
+const docHtml = () => docBlocks().map(([k, v, head]) => (k === 'ul' ? `<ul>${v.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : k === 't' ? `<table>${v.map((r, n) => `<tr>${r.map((c) => (head && !n ? `<th>${esc(c)}</th>` : `<td>${esc(c)}</td>`)).join('')}</tr>`).join('')}</table>` : `<${k}>${esc(v)}</${k}>`)).join('\n');
+const docText = () => docBlocks().map(([k, v]) => (k === 'ul' ? v.map((x) => '• ' + x).join('\n') : k === 't' ? v.map((r) => r.join('\t')).join('\n') : (k === 'h2' ? '\n' : '') + v)).join('\n');
+const docFile = () => `<!DOCTYPE html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Justificatif de frais réels ${D.year}</title><style>body{font:15px/1.5 Arial,sans-serif;max-width:720px;margin:32px auto;padding:0 16px;color:#1b1c1f}h1{font-size:25px}h2{font-size:18px;margin:22px 0 6px;break-after:avoid}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #ccc;padding:5px 8px 5px 0;text-align:left}td:last-child,th:last-child{text-align:right}</style>${docHtml()}</html>`;
+function csv() {
+  const cell = (s) => { s = String(s); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; }, name = (id) => R.input.vehicles.find((v) => v.id === id).name || 'Véhicule';
+  const rows = [...R.calendar.filter((d) => d.km).map((d) => [d.date, 'Domicile-travail', name(d.period.vehicleId), nf(d.km, 1)]), ...R.input.trips.map((t) => [t.date, t.label || 'Trajet professionnel', name(t.vehicleId), nf(t.km, 1)])].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+  return '\ufeff' + [['Date', 'Motif', 'Véhicule', 'Km comptés'], ...rows].map((r) => r.map(cell).join(';')).join('\r\n');
+}
+const backup = () => JSON.stringify(E.normalize(D), null, 2);
+
+// ---- Drawing
+/** Phones can enlarge text on their own, unevenly. Shrinks the few things that cannot wrap, and puts a field that would be hidden before its drawing. */
+function fit() {
+  for (const e of main.querySelectorAll('h1,.diff,.stone input,.money input,.kids input,.f input')) {
+    e.style.fontSize = ''; let size = parseFloat(getComputedStyle(e).fontSize), first = size;
+    const wide = () => { if (e.tagName === 'INPUT') return e.scrollWidth > e.clientWidth + 1; const r = document.createRange(); r.selectNodeContents(e); const edge = e.getBoundingClientRect().right + 1; return words(e) || [...r.getClientRects()].some((x) => x.right > edge); };
+    const words = (h) => { const w = document.createTreeWalker(h, 4), r = document.createRange(); while (w.nextNode()) for (const m of w.currentNode.data.matchAll(/[^\s-]{4,}/g)) { r.setStart(w.currentNode, m.index); r.setEnd(w.currentNode, m.index + m[0].length); const q = r.getClientRects(); if (q.length > 1 && q[q.length - 1].top > q[0].top + 4) return true; } return false; };
+    for (let i = 0; i < 14 && wide(); i++) { size *= .93; if (size < first * .36) break; e.style.setProperty('font-size', size + 'px', 'important'); }
+  }
+  const field = main.querySelector('.stone,.money,.cvs,.opts .opt'), art = main.querySelector('form>svg.doc'), title = main.querySelector('form>h1');
+  const hidden = () => field.getBoundingClientRect().bottom - main.getBoundingClientRect().top + main.scrollTop > main.clientHeight;
+  if (field && art && !art.dataset.low && hidden()) { art.dataset.low = 1; $('err').before(art); art.style.marginTop = '20px'; }
+  if (field && title) for (let size = parseFloat(getComputedStyle(title).fontSize), least = $('ruler').offsetHeight * .92; size > least && hidden();) { size *= .93; title.style.setProperty('font-size', size + 'px', 'important'); }
+  more();
+}
+const more = () => document.body.classList.toggle('more', main.scrollHeight - main.clientHeight - main.scrollTop > 24);
+const say = (t) => { $('say').textContent = ''; setTimeout(() => { $('say').textContent = t; }, 60); };
+const str = (x) => (typeof x === 'function' ? x() : x || '');
+function draw(moved) {
+  const id = U.step, q = Q[id], s = q || P[id], p = path(), i = p.indexOf(id), keep = moved ? 0 : main.scrollTop; R = E.compute(D);
+  const last = p.indexOf('plus'), prog = i < 0 ? 0 : Math.round(i <= last ? ((i + 1) / (last + 1)) * 80 : 80 + ((i - last) / (p.length - last)) * 20);
+  $('head').hidden = !!s.bare || id === 'resultat';
+  $('head').innerHTML = s.bare ? '' : (`<button type="button" class="icon" id="backBtn" aria-label="${U.edit || AFTER[id] ? 'Revenir au résultat' : 'Question précédente'}">${ic('back')}</button>`) + (q && !U.edit ? `<div class="way" style="--p:${draw.last || 0}%" role="progressbar" aria-label="Avancement" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${prog}"><i></i>${pic(kindOf(veh()), '')}</div>` : '<span></span>');
+  if (q && !U.edit) { const w = document.querySelector('.way'); void w.offsetWidth; w.style.setProperty('--p', prog + '%'); draw.last = prog; }
+  const body = typo((s.t ? `<h1 tabindex="-1">${str(s.t).replace(/[^\s-]+(-[^\s-]+)+(\s[?!:])?|\S+\s[?!]$/g, '<span class="nb">$&</span>')}</h1>` : '') + (s.s ? `<p class="sub">${str(s.s)}</p>` : '') + s.html());
+  main.innerHTML = s.bare || id === 'resultat' ? `<div class="${moved ? 'in' : ''}" style="height:${s.bare ? '100%' : 'auto'}">${body}</div>` : `<form class="col ${moved ? 'in' : ''}" id="form" novalidate>${body}<p class="err" id="err" role="alert" hidden></p><div class="card" id="ask" role="alert" style="margin:14px 0 0" hidden><p id="askText" style="font-weight:600"></p><button type="button" class="sec" id="askYes" style="margin:0"></button></div></form>`;
+  main.firstElementChild.style.setProperty('--dx', dir * 22 + 'px');
+  const cta = q ? (q.auto && !(U.ok[id] && !U.edit) ? '' : q.cta ? q.cta() : U.edit ? 'Valider' : 'Continuer') : str(s.foot);
+  $('foot').innerHTML = cta ? `<div class="col"><button type="submit" form="form" class="go${q?.tall ? ' tall' : ''}" id="next">${typo(cta)}</button></div>` : '';
+  main.scrollTop = moved && id === 'resultat' ? resTop : keep; if (moved) { main.querySelector('h1')?.focus({ preventScroll: true }); document.body.dataset.at = id; if ($('here')) { const b = $('here').previousElementSibling; main.scrollTop += b.getBoundingClientRect().top - main.getBoundingClientRect().top - 12; b.querySelector('button').focus({ preventScroll: true }); } }
+  if (moved && q && U.drafts.at === id) { for (const [k, v] of Object.entries(U.drafts.v)) if ($(k)) $(k).value = v; if ($('slide') && $('km')) $('slide').value = Math.min(60, num('km') || 0); if (id === 'foyer') family(); }
+  live();
+}
+function live() { // small things that follow the fingers, without redrawing
+  if ($('count')) { const n = week(cur()).length; $('count').textContent = n ? pl(n, 'jour') + ' par semaine' : 'Aucun jour choisi'; }
+  if ($('payNote')) {
+    const n = num('pay'), y = yearly(n), far = 'Un écart change un peu l’estimation, jamais vos frais réels.';
+    if ($('slipVal')) $('slipVal').textContent = n > 0 ? eur(U.per === 'month' ? n : y) : '?';
+    if ($('slipLab')) $('slipLab').textContent = U.per === 'month' ? 'Net imposable du mois' : 'Cumul net imposable';
+    $('payNote').textContent = typo(U.per === 'year' ? 'Un chiffre approximatif suffit. ' + far : !(y > 0) ? (U.per === 'net' ? 'Impôt déjà retenu, sans prime ni remboursement.' : 'Celui d’un mois normal.') : U.per === 'net' ? `Soit environ ${eur(y)} net imposable par an : on ajoute l’impôt déjà retenu et une petite part de cotisations. Un 13e mois, des heures supplémentaires ou des titres-restaurant faussent ce calcul : le net imposable est plus sûr.` : `Soit environ ${eur(y)} sur l’année. ` + far);
+  }
+  if ($('toNet')) { const n = num('pay'); $('toNet').hidden = !(U.per === 'year' && n >= 300 && n < 6000); }
+  if ($('wbNote')) { const n = num('wb'); $('wbNote').textContent = n >= 0 && n <= D.weeksOff ? `${pl(n, 'semaine')} avant, ${pl(D.weeksOff - n, 'semaine')} depuis.` : ''; }
+  if ($('far')) $('far').hidden = !(num('km') > 40);
+  const sl = $('slide'); if (sl) sl.style.setProperty('--car', carUrl(kindOf(veh(U.step === 'avant-trajet' ? before() : cur()))));
+  fit();
+}
+main.addEventListener('scroll', more, { passive: true });
+addEventListener('resize', fit); document.fonts?.ready.then(fit);
+if (window.ResizeObserver) { let was = 0; new ResizeObserver(() => { const w = $('ruler').offsetWidth; if (w !== was) { was = w; fit(); } }).observe($('ruler')); }
+const carCache = {};
+function carUrl(k) { return carCache[k] ||= `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 80 43" color="#c8202f">${k === 'ecar' ? $('car').innerHTML.replace('#1769c2', '#2b8a5a') + $('ecar').innerHTML.replace(/<use[^>]*>(<\/use>)?/, '') : $(k).innerHTML}</svg>`)}")`; }
+const ask = (q) => { $('askText').textContent = typo(q.ask); $('askYes').textContent = q.yes; $('askYes').dataset.sure = q.key; $('ask').hidden = false; $('ask').scrollIntoView({ block: 'nearest' }); };
+/** For a value that is possible but surprising: asked once, then accepted. */
+const query = (key, text, yes) => (U.sure === key ? null : { ask: text, yes, key });
+const fail = (t) => { const e = $('err'); e.textContent = typo(t); e.hidden = false; e.scrollIntoView({ block: 'nearest' }); };
+
+// ---- Hands
+document.addEventListener('submit', (e) => {
+  e.preventDefault(); const q = Q[U.step]; if (!q) { P[U.step].act?.(); return; }
+  if (q.auto) { if (U.ok[U.step]) done(U.step); return; }
+  $('ask').hidden = $('err').hidden = true; const err = q.check(); if (err) { if (err.ask) ask(err); else fail(err); return; } U.sure = ''; done(U.step);
+});
+const press = (all, one) => { for (const o of main.querySelectorAll(all)) o.setAttribute('aria-pressed', o === one); };
+const family = () => { const h = D.household, k = num('kids') || 0; $('lone').hidden = !h || h.couple || !k; $('mate').hidden = !h?.couple; $('err').hidden = true; };
+function toggleDay(date) {
+  const day = R.calendar.find((d) => d.date === date), on = day.status !== 'trip', set = unit === 'week' ? Array.from({ length: 7 }, (_, i) => E.addDays(date, i - day.weekday)) : [date];
+  for (const x of R.calendar) if (set.includes(x.date) && (unit === 'day' || x.usual === 'trip')) { if (on) { if (x.auto === 'trip') delete D.overrides[x.date]; else D.overrides[x.date] = 'trip'; } else if (x.auto !== 'trip') delete D.overrides[x.date]; else D.overrides[x.date] = 'off'; }
+}
+let hold, undo = ''; // undo: the answers just erased, in memory only, until the first new answer
+const bump = (b) => { const i = $(b.dataset.for), s = +b.dataset.step, max = { km: 1000, wb: 52, kids: 12, weeks: 52, per: 7, tkm: 99999 }[i.id], n = Math.min(max, Math.max(i.id === 'per' ? 1 : 0, (E.num(i.value) || 0) + s)); i.value = n ? nf(n, 1) : '0'; i.dispatchEvent(new Event('input', { bubbles: true })); };
+document.addEventListener('pointerdown', (e) => { const b = e.target.closest('.pm'); if (!b || e.button) return; clearTimeout(hold); let n = 0; const again = () => { bump(b); n++; hold = setTimeout(again, n > 12 ? 35 : 90); }; hold = setTimeout(again, 450); });
+for (const t of ['pointerup', 'pointercancel', 'pointerleave', 'blur']) addEventListener(t, () => clearTimeout(hold));
+addEventListener('contextmenu', (e) => { if (e.target.closest?.('.pm')) e.preventDefault(); });
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b || b.type === 'submit') return; const d = b.dataset, q = Q[U.step];
+  if (b.classList.contains('pm')) return bump(b);
+  if (b.id === 'backBtn') return back();
+  if (b.id === 'askYes') { U.sure = b.dataset.sure; return $('form').requestSubmit(); }
+  if (b.id === 'begin') return go(missing() || 'resultat');
+  if ((d.edit || d.go) && U.step === 'resultat') U.place = b.closest('.rows') ? d.edit || d.go : '';
+  if (d.edit) { edit(d.edit); if (d.exact) { U.per = 'year'; U.drafts = { at: 'salaire', v: { pay: '' } }; } return; } // the estimate must not pass for the exact figure
+  if (d.go) {
+    if (d.go === 'calendrier' || d.go === 'annee') { U.why = d.go; U.was = describe(); }
+    if (d.go === 'calendrier') { const last = R.commute.removed[R.commute.removed.length - 1], now = new Date(); month = last ? +last.slice(5, 7) - 1 : now.getFullYear() === D.year ? now.getMonth() : 0; }
+    return go(d.go);
+  }
+  if (q?.auto && (d.kind || d.cv || d.why || d.meal)) { for (const o of main.querySelectorAll('.opt')) o.setAttribute('aria-pressed', o === b); main.inert = true; const at = U.step; setTimeout(() => { main.inert = false; if (U.step === at) q.pick(d); }, matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 170); return; }
+  if (d.day) { const p = U.step === 'avant-trajet' ? before() : cur(), i = +d.day, w = week(p), n = w.includes(i) ? w.filter((x) => x !== i) : [...w, i].sort(); p.days = n; p.remote = []; b.setAttribute('aria-pressed', n.includes(i)); $('err').hidden = true; store(); return live(); }
+  if (b.id === 'sameDays') { Object.assign(before(), { days: week(cur()), remote: [] }); for (const x of main.querySelectorAll('[data-day]')) x.setAttribute('aria-pressed', before().days.includes(+x.dataset.day)); $('err').hidden = true; return store(); }
+  if (b.id === 'flip') { const p = cur(); if (p.perWeek === null) p.perWeek = Math.max(1, Math.min(week(p).length || 3, 3)); else { p.perWeek = null; if (!week(p).length) p.days = [0, 1, 2, 3, 4]; } store(); draw(); return $('flip').focus({ preventScroll: true }); }
+  if (d.per) { const n = num('pay') || 0; U.per = d.per; const v = $('pay').value; draw(); $('pay').value = v; live(); return n || $('pay').focus(); }
+  if (d.ex) { U.extras = U.extras.includes(d.ex) ? U.extras.filter((x) => x !== d.ex) : [...PAY, ...EX].map((x) => x[0]).filter((x) => x === d.ex || U.extras.includes(x)); b.setAttribute('aria-pressed', U.extras.includes(d.ex)); $('next').innerHTML = typo(q.cta()); return store(); }
+  if (d.cper) { const [id, per] = d.cper.split('/'); D.costs.find((c) => c.id === id).per = per; for (const x of b.parentNode.children) x.setAttribute('aria-pressed', x === b); return; }
+  if (b.id === 'addLoan') { keepCosts(); D.costs.push({ id: 'c-interest', kind: 'interest', label: '', amount: 0, per: 'year' }); draw(); return $('c-interest').focus(); }
+  if (b.id === 'addCost') { keepCosts(); D.costs.push({ id: 'c' + D.costs.length + '-' + D.costs.reduce((s, c) => s + c.id.length, 0), kind: 'other', label: '', amount: 0, per: 'year' }); const id = D.costs[D.costs.length - 1].id; draw(); return document.querySelector(`[data-label="${id}"]`).focus(); }
+  if (b.id === 'oneByOne' || b.id === 'addTrip') { const n = b.id === 'oneByOne' ? E.num($('tkm').value) : 0; if (b.id === 'oneByOne') D.trips = []; let k = D.trips.length + 1; while (D.trips.some((t) => t.id === 't' + k)) k++; D.trips.push({ id: 't' + k, date: D.year + '-12-31', label: '', km: n, vehicleId: veh().id }); store(); draw(); return $('l-t' + k).focus(); }
+  if (d.rm) { D.trips = D.trips.filter((t) => t.id !== d.rm); store(); draw(); return main.querySelector('h1').focus({ preventScroll: true }); }
+  if (d.ch) { const h = { ...picks() }, alone = d.ch === 'start' || d.ch === 'stop'; const v = !h[d.ch]; if (alone) for (const k in h) h[k] = false; else h.start = h.stop = false; h[d.ch] = v; U.pick = h; U.when = U.when || month0(); delete U.ok['changement-mois']; for (const o of main.querySelectorAll('[data-ch]')) o.setAttribute('aria-pressed', !!h[o.dataset.ch]); $('next').innerHTML = typo(Q.changement.cta()); $('err').hidden = true; return store(); }
+  if (d.when) { U.when = +d.when; for (const o of b.parentNode.children) o.setAttribute('aria-pressed', o === b); $('next').innerHTML = typo(Q['changement-mois'].cta()); $('err').hidden = true; return store(); }
+  if (d.two) { const k = num('kids') || 0; D.household = { couple: d.two === '1', children: k, lone: false, partner: null }; press('[data-two]', b); return family(); }
+  if (d.lone) { press('[data-lone]', b); $('err').hidden = true; return; }
+  if (b.id === 'mateX') { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); if (on) $('partner').value = ''; $('err').hidden = true; return; }
+  if (d.year) { const y = +d.year; if (y !== D.year) { const mv = (x) => { const n = y + x.slice(4); return E.isIso(n) ? n : y + '-02-28'; }; for (const p of D.periods) p.from = mv(p.from); for (const l of D.leave) { l.from = mv(l.from); l.to = mv(l.to); } for (const t of D.trips) t.date = mv(t.date); D.year = y; D.overrides = {}; store(); } return back(); }
+  if (d.order) { U.order = +d.order; store(); draw(); return document.querySelector(`[data-order="${d.order}"]`).focus({ preventScroll: true }); }
+  if (d.unit) { unit = d.unit; draw(); return document.querySelector(`[data-unit="${unit}"]`).focus({ preventScroll: true }); }
+  if (d.mon) { month = Math.min(11, Math.max(0, month + +d.mon)); draw(); return (document.querySelector(`[data-mon="${d.mon}"]:not(:disabled)`) || document.querySelector('[data-mon]:not(:disabled)')).focus({ preventScroll: true }); }
+  if (d.date) { toggleDay(d.date); store(); draw(); return document.querySelector(`[data-date="${d.date}"]`).focus({ preventScroll: true }); }
+  if (d.copy) return copy(d.copy, b);
+  if ('copydoc' in d) return copy(docText(), b);
+  if ('copynote' in d) return copy(typo(note()), b);
+  if (b.id === 'copyJson') return copy(backup(), b);
+  if (d.save) return save(d.save);
+  if (b.id === 'restore') return restore($('paste').value);
+  if (b.id === 'wipe') { undo = JSON.stringify(wrap()); const f = fresh(); D = f.D; U = f.U; draw.last = resTop = 0; store(); try { localStorage.removeItem(OLD); } catch (x) { /* nothing to remove */ } dir = -1; return jump(depth, 'debut'); }
+  if (b.id === 'undo') { const f = JSON.parse(undo); undo = ''; D = E.normalize(f.D); U = { ...fresh().U, ...f.U, edit: null, snap: null, trail: null, was: null, diff: null }; store(); say('Vos réponses sont de retour.'); return jump(depth, missing() || 'resultat'); }
+});
+const keepCosts = () => { for (const c of D.costs) { c.amount = num(c.id) || 0; const l = document.querySelector(`[data-label="${c.id}"]`); if (l) c.label = l.value; } };
+document.addEventListener('input', (e) => {
+  const t = e.target; if ($('err')) $('err').hidden = $('ask').hidden = true;
+  if (t.id === 'slide') { $('km').value = t.value === '0' ? '' : t.value; }
+  if (t.id === 'km') $('slide').value = Math.min(60, num('km') || 0);
+  // Kept while typing, so nothing is lost if the page is left. An impossible number stays on screen, never in the answers.
+  if (t.matches('#form input[id]:not([type]), #form input[type=text][id]') && Q[U.step]) { if (U.drafts.at !== U.step) U.drafts = { at: U.step, v: {} }; U.drafts.v[t.id] = t.value; }
+  if ((t.id === 'km' || t.id === 'slide') && U.step === 'distance') { const n = num('km') || 0; U.drafts = { at: U.step, v: { km: $('km').value } }; if (n <= 1000) { if (n > 40 !== cur().km > 40) delete U.ok.raison; if (n <= 40) { cur().special = false; cur().reason = ''; } cur().km = n; } }
+  if (t.id === 'weeks' && t.value.trim() && num('weeks') <= 52) D.weeksOff = num('weeks');
+  if (t.id === 'per' && num('per') > 0 && num('per') <= 7) cur().perWeek = num('per');
+  if (t.id === 'pay') { const n = num('pay') || 0; D.salary = yearly(n); U.typed = n; }
+  if (Q[U.step]) store();
+  if (t.id === 'kids') family();
+  if (t.id === 'partner') $('mateX').setAttribute('aria-pressed', false);
+  if (t.dataset.trip) { const [id, k] = t.dataset.trip.split('/'); const o = D.trips.find((x) => x.id === id); o[k] = k === 'km' ? num(t.id) || 0 : k === 'date' && !E.isIso(t.value) ? o.date : t.value; try { localStorage.setItem(KEY, JSON.stringify(wrap())); } catch (x) { /* private mode */ } }
+  if (t.id === 'who') { D.name = t.value; store(); R = E.compute(D); $('paper').innerHTML = docHtml(); }
+  live();
+});
+// Tapping a number selects it, so typing replaces it.
+let justIn = null;
+const selectAll = (el) => { if (document.activeElement === el) el.setSelectionRange(0, el.value.length); };
+document.addEventListener('focusin', (e) => { if (e.target.matches('input[inputmode]')) { const el = justIn = e.target; selectAll(el); setTimeout(selectAll, 0, el); } });
+document.addEventListener('click', (e) => { const el = justIn; justIn = null; if (el && e.target === el) { selectAll(el); setTimeout(selectAll, 0, el); } }, true); // WebKit drops the selection after the tap
+document.addEventListener('change', async (e) => {
+  const t = e.target;
+  if (t.id === 'elec') { veh(U.step === 'avant-puissance' ? before() : cur()).electric = t.checked; store(); }
+  if (t.id === 'monPick') { month = +t.value; draw(); $('monPick').focus({ preventScroll: true }); }
+  if (t.id === 'alsace') { D.alsace = t.checked; store(); draw(); $('alsace').focus({ preventScroll: true }); }
+  if (t.id === 'file' && t.files[0]) restore(await t.files[0].text());
+});
+async function copy(text, b) { const was = b.textContent; try { await navigator.clipboard.writeText(text); b.textContent = 'Copié'; say('Copié'); } catch (e) { // no clipboard here: hand the text over, already selected
+    let box = $('byHand'); box?.remove(); (b.closest('.box') || b).insertAdjacentHTML('afterend', '<div id="byHand"><p class="small" role="alert" style="margin:10px 0 6px">La copie est bloquée ici. Le texte est sélectionné : appuyez longuement dessus, puis touchez « Copier ».</p><textarea readonly rows="4" aria-label="Texte à copier"></textarea></div>'.replace(/ ([:»])/g, '\u202f$1').replace('« ', '«\u202f'));
+    box = $('byHand').querySelector('textarea'); box.value = text; if (text.length < 20) box.rows = 1; box.focus(); box.select(); box.scrollIntoView({ block: 'nearest' }); return;
+  } setTimeout(() => { if (b.isConnected) b.textContent = was; }, 1800); }
+async function save(kind) {
+  const y = D.year, f = { doc: [`frais-reels-${y}.html`, docFile], csv: [`trajets-${y}.csv`, csv], json: [`frais-reels-${y}.json`, backup] }[kind], m = (t) => { if ($('fileMsg')) $('fileMsg').textContent = t; };
+  try { await saver.save({ filename: f[0], data: f[1]() }); m(web ? `Le fichier « ${f[0]} » est dans vos téléchargements.${kind === 'doc' ? ' Ouvrez-le pour l’imprimer.' : ''} Rien ne s’est passé ? Utilisez la copie.` : kind === 'doc' ? 'Enregistré. Ouvrez le fichier : il est prêt à imprimer.' : 'Enregistré.'); }
+  catch (err) { m(err?.code === 'declined' ? 'Enregistrement annulé.' : err?.code === 'rate_limited' ? 'Attendez un instant, puis réessayez.' : 'Le téléchargement est bloqué ici. Utilisez la copie.'); }
+}
+function restore(text) {
+  let v; try { v = JSON.parse(text); } catch (e) { v = null; }
+  if (!v || ![1, 2].includes(v.version) || !Array.isArray(v.vehicles) || !Array.isArray(v.periods)) { $('fileMsg').textContent = ''; return fail('Ce n’est pas une sauvegarde de cette application. Rien n’a changé.'); }
+  const s = adopt(v); D = s.D; U = s.U; if (before()) U.otherWay = before().km !== cur().km || String(before().days) !== String(cur().days); store(); if (missing()) go(missing()); else jump(depth - 1, 'resultat');
+}
+function start(data) {
+  let s = null; const good = (x) => x && x.v === 2 && x.D && x.U && x.U.ok && Array.isArray(x.U.extras);
+  if (good(data)) s = data; else if (data?.S && !data.S.sample) s = adopt(data.S);
+  if (!s) try { const n = JSON.parse(localStorage.getItem(KEY)), o = JSON.parse(localStorage.getItem(OLD)); s = good(n) ? n : o && !o.sample ? adopt(o) : null; } catch (e) { s = null; }
+  s = s || fresh(); D = E.normalize(s.D); U = { ...fresh().U, ...s.U }; R = E.compute(D); month = 0;
+  addEventListener('hashchange', route);
+  if (!location.hash && Object.keys(U.ok).length) location.replace('#' + (missing() || 'resultat')); else route();
+}
+if ($('mentions')) { // on its own website: the browser's own download
+  web = true; saver = { save: async ({ filename, data }) => { const a = document.createElement('a'), u = URL.createObjectURL(new Blob([(filename.endsWith('.csv') && data[0] !== '\ufeff' ? '\ufeff' : '') + data], { type: { csv: 'text/csv', json: 'application/json' }[filename.split('.').pop()] || 'text/html' })); a.href = u; a.download = filename; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); } };
+}
+const hot = window.claude?.hot; hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
+window.claude?.use?.('downloads').then((d) => { if (d) { saver = d; if (U && (U.step === 'document' || U.step === 'sauvegarde')) draw(); } }).catch(() => {});
+}
+</script>
+</body>
+</html>
